@@ -281,4 +281,30 @@ describe('Exercises', () => {
 			});
 		});
 	});
+
+	describe('un-retiring an Exercise', () => {
+		it('puts an un-retired Exercise back into its Movement Pattern', () => {
+			const logbook = openTestLogbook();
+			const created = logbook.createExercise({ name: 'Push-Up', movementPattern: 'Push' });
+			if (!created.ok) throw new Error('setup failed');
+			logbook.retireExercise(created.value.id);
+
+			const unretired = logbook.unretireExercise(created.value.id);
+
+			expect(unretired).toMatchObject({ ok: true, value: { name: 'Push-Up', retired: false } });
+			expect(activeExercises(logbook)).toMatchObject([
+				{ name: 'Push-Up', movementPattern: 'Push' }
+			]);
+			expect(logbook.listExercises().retired).toEqual([]);
+		});
+
+		it('rejects un-retiring an Exercise that does not exist', () => {
+			const logbook = openTestLogbook();
+
+			expect(logbook.unretireExercise(42)).toEqual({
+				ok: false,
+				error: { kind: 'ExerciseNotFound', exerciseId: 42 }
+			});
+		});
+	});
 });

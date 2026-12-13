@@ -36,6 +36,7 @@ export function connectLogbook(): LogbookClient {
 		createExercise: callMethod('createExercise'),
 		updateExercise: callMethod('updateExercise'),
 		retireExercise: callMethod('retireExercise'),
+		unretireExercise: callMethod('unretireExercise'),
 		getExercise: callMethod('getExercise'),
 		listExercises: callMethod('listExercises')
 	};

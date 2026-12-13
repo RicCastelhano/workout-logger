@@ -90,6 +90,8 @@ export interface Logbook {
 	updateExercise: (input: { id: number } & ExerciseFields) => Result<Exercise>;
 	/** Retires an Exercise: it stays in history but leaves the active list. Exercises are never deleted. */
 	retireExercise: (exerciseId: number) => Result<Exercise>;
+	/** Un-retires a Retired Exercise: it goes back into the active list under its Movement Pattern. */
+	unretireExercise: (exerciseId: number) => Result<Exercise>;
 	/** One Exercise, active or retired. */
 	getExercise: (exerciseId: number) => Result<Exercise>;
 	/** Every Exercise: active ones grouped by Movement Pattern, Retired Exercises separately. */
@@ -130,6 +132,13 @@ export function openLogbook(db: Database): Logbook {
 		retireExercise(exerciseId) {
 			const [row] = db.all<ExerciseRow>(
 				`UPDATE exercise SET retired = 1 WHERE id = ? RETURNING ${EXERCISE_COLUMNS}`,
+				[exerciseId]
+			);
+			return foundExercise(row, exerciseId);
+		},
+		unretireExercise(exerciseId) {
+			const [row] = db.all<ExerciseRow>(
+				`UPDATE exercise SET retired = 0 WHERE id = ? RETURNING ${EXERCISE_COLUMNS}`,
 				[exerciseId]
 			);
 			return foundExercise(row, exerciseId);

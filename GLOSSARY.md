@@ -15,7 +15,7 @@ A specific movement performed to train one Movement Pattern (e.g. Bench Press fo
 _Avoid_: Movement, lift
 
 **Retired Exercise**:
-An Exercise you no longer use. It is kept in history but can't be added to new Session Templates. Exercises are retired, never deleted.
+An Exercise you no longer use. It is kept in history but can't be added to new Session Templates. It can be un-retired to use it again. Exercises are retired, never deleted.
 
 **Unilateral Exercise**:
 An Exercise performed one side at a time. Reps (or time, for a Carry) are entered per side, and both sides count toward every measure.

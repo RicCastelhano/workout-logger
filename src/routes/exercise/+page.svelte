@@ -76,6 +76,12 @@
 		if (!confirm(`Retire ${exercise.name}? It stays in your history.`)) return;
 		void run(() => getLogbook().retireExercise(id), "Couldn't retire the Exercise");
 	}
+
+	function unretire() {
+		if (!exercise) return;
+		const { id } = exercise;
+		void run(() => getLogbook().unretireExercise(id), "Couldn't un-retire the Exercise");
+	}
 </script>
 
 <svelte:head>
@@ -123,7 +129,11 @@
 				<button type="button" class="danger" onclick={retire}>Retire Exercise</button>
 			</section>
 		{:else if exercise}
-			<p class="note">This is a Retired Exercise. It stays in your history.</p>
+			<section class="retire">
+				<h2>Retired</h2>
+				<p>This is a Retired Exercise. Un-retire it to use it in new Session Templates again.</p>
+				<button type="button" onclick={unretire}>Un-retire Exercise</button>
+			</section>
 		{/if}
 	{:else}
 		<p role="alert">{error}</p>
@@ -174,8 +184,7 @@
 		font-size: 1rem;
 		margin: 0;
 	}
-	.retire p,
-	.note {
+	.retire p {
 		color: #666;
 		font-size: 0.9rem;
 	}
