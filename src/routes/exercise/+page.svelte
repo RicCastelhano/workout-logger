@@ -73,7 +73,6 @@
 	function retire() {
 		if (!exercise) return;
 		const { id } = exercise;
-		if (!confirm(`Retire ${exercise.name}? It stays in your history.`)) return;
 		void run(() => getLogbook().retireExercise(id), "Couldn't retire the Exercise");
 	}
 
