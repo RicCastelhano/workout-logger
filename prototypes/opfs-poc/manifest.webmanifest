@@ -1,0 +1,9 @@
+{
+  "name": "PROTOTYPE OPFS PoC",
+  "short_name": "OPFS PoC",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}

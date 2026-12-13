@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OPFS PoC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<title>PROTOTYPE: SQLite in OPFS</title>
+<style>
+  body { font: 16px/1.4 -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); background: #111; color: #eee; }
+  .banner { background: #b45309; color: #fff; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+  .q { color: #bbb; font-size: 14px; }
+  button, a.btn { display: inline-block; font: inherit; padding: 12px 14px; margin: 4px 4px 4px 0; border-radius: 10px; border: 0; background: #2563eb; color: #fff; text-decoration: none; }
+  button.danger { background: #b91c1c; }
+  a.btn.alt { background: #374151; }
+  .verdict { font-size: 20px; font-weight: 700; padding: 10px 12px; border-radius: 8px; margin: 12px 0; }
+  .pass { background: #065f46; } .fail { background: #7f1d1d; } .pending { background: #374151; }
+  pre { background: #000; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="banner">PROTOTYPE (issue #3): throwaway, not the real app</div>
+<p class="q"><b>Question:</b> can the official SQLite WebAssembly build save data in the Origin Private File System on iOS Safari, served from a static host? The data must still be there after a reload, after locking the phone, and when the app is launched from the home screen.</p>
+<p class="q"><b>How to test:</b> tap "Add row" a couple of times. Then reload, lock and unlock the phone, or close and reopen the app. If the rows are still there, it passes. Then do the same in the home-screen app (Share → Add to Home Screen). Note: on iOS, the home-screen app has its <i>own</i> storage, separate from Safari, so it starts empty.</p>
+
+<div>
+  VFS:
+  <a class="btn alt" href="?vfs=opfs-sahpool">opfs-sahpool (no headers)</a>
+  <a class="btn alt" href="?vfs=opfs">opfs (needs COOP/COEP)</a>
+</div>
+<div>
+  <button id="add">Add row</button>
+  <button id="persist">Request persistent storage</button>
+  <button id="refresh">Refresh state</button>
+  <button id="wipe" class="danger">Wipe rows</button>
+</div>
+
+<div id="verdict" class="verdict pending">Opening…</div>
+<pre id="state">…</pre>
+
+<script type="module">
+const vfs = new URLSearchParams(location.search).get('vfs') || 'opfs-sahpool';
+const worker = new Worker('./worker.js', { type: 'module' });
+let seq = 0;
+const pending = new Map();
+let last = {};
+
+worker.onmessage = ({ data }) => { pending.get(data.id)?.(data); pending.delete(data.id); };
+worker.onerror = (e) => render({ ok: false, error: 'Worker failed to load: ' + (e.message || e), env: {}, rows: [] });
+
+function call(cmd, args) {
+  return new Promise((resolve) => {
+    const id = ++seq;
+    pending.set(id, resolve);
+    worker.postMessage({ id, cmd, args });
+  });
+}
+
+async function pageEnv() {
+  const s = navigator.storage;
+  return {
+    url: location.href,
+    userAgent: navigator.userAgent,
+    isSecureContext,
+    pageCrossOriginIsolated: self.crossOriginIsolated === true,
+    launchedFromHomeScreen: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    storagePersisted: s?.persisted ? await s.persisted() : 'unsupported',
+    storageEstimate: s?.estimate ? await s.estimate() : 'unsupported',
+  };
+}
+
+async function render(res, action) {
+  last = res;
+  const v = document.getElementById('verdict');
+  if (!res.ok) {
+    v.className = 'verdict fail';
+    v.textContent = `FAIL (${vfs}): ${res.error}`;
+  } else {
+    v.className = 'verdict ' + (res.rows.length ? 'pass' : 'pending');
+    v.textContent = res.rows.length
+      ? `${vfs}: ${res.rows.length} row(s) in the database. Reload to check they survive.`
+      : `${vfs}: opened, no rows yet. Tap "Add row".`;
+  }
+  document.getElementById('state').textContent = JSON.stringify(
+    { lastAction: action ?? null, requestedVfs: vfs, ok: res.ok, error: res.error ?? null,
+      worker: res.env, page: await pageEnv(), rows: res.rows },
+    null, 2);
+}
+
+document.getElementById('add').onclick = async () =>
+  render(await call('add', { note: 'row added ' + new Date().toLocaleTimeString() }), 'add');
+document.getElementById('wipe').onclick = async () => render(await call('wipe'), 'wipe');
+document.getElementById('refresh').onclick = async () => render(await call('state'), 'refresh');
+document.getElementById('persist').onclick = async () => {
+  const granted = navigator.storage?.persist ? await navigator.storage.persist() : 'unsupported';
+  render(await call('state'), 'persist → ' + granted);
+};
+
+render(await call('open', { vfs }), 'open');
+</script>
+</body>
+</html>
