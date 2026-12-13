@@ -31,7 +31,7 @@ Open http://127.0.0.1:8000. The page shows the verdict and the full state (worke
 | Check | `opfs-sahpool` |
 |---|---|
 | Safari tab: rows survive reload, lock/unlock, closing and reopening Safari | ✅ |
-| Home-screen app: rows survive being closed fully and reopened | ✅ |
+| Home-screen app: rows survive reload, lock/unlock, closing fully and reopening | ✅ |
 
 `opfs` was not tried on the phone: GitHub Pages can't send COOP/COEP headers, and `opfs-sahpool` already passed.
 
