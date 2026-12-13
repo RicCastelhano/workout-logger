@@ -34,7 +34,22 @@ export function connectLogbook(): LogbookClient {
 	// Typed as a record of every Logbook method, so a method missing here fails the typecheck.
 	const client: Record<keyof Logbook, unknown> = {
 		createExercise: callMethod('createExercise'),
+		updateExercise: callMethod('updateExercise'),
+		retireExercise: callMethod('retireExercise'),
+		unretireExercise: callMethod('unretireExercise'),
+		getExercise: callMethod('getExercise'),
 		listExercises: callMethod('listExercises')
 	};
 	return client as LogbookClient;
+}
+
+let shared: LogbookClient | undefined;
+
+/**
+ * The app's one Logbook connection, started on first use and shared by every page.
+ * The OPFS pool allows a single connection, so pages must not start their own worker.
+ */
+export function getLogbook(): LogbookClient {
+	shared ??= connectLogbook();
+	return shared;
 }
