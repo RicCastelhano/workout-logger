@@ -3,7 +3,9 @@
  * instead of throwing, so they stay plain data that can cross the worker boundary.
  */
 export type LogbookError =
-	{ kind: 'ExerciseNameRequired' } | { kind: 'InvalidMovementPattern'; movementPattern: string };
+	| { kind: 'ExerciseNameRequired' }
+	| { kind: 'InvalidMovementPattern'; movementPattern: string }
+	| { kind: 'ExerciseNotFound'; exerciseId: number };
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: LogbookError };
 

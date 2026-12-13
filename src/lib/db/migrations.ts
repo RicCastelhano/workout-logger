@@ -12,7 +12,11 @@ const migrations: readonly string[] = [
 		name TEXT NOT NULL CHECK (trim(name) <> ''),
 		movement_pattern TEXT NOT NULL
 			CHECK (movement_pattern IN ('Push', 'Pull', 'Hinge', 'Squat', 'Lunge', 'Carry'))
-	)`
+	)`,
+	// 2: Unilateral, Bodyweight and Retired Exercises
+	`ALTER TABLE exercise ADD COLUMN unilateral INTEGER NOT NULL DEFAULT 0 CHECK (unilateral IN (0, 1));
+	ALTER TABLE exercise ADD COLUMN bodyweight INTEGER NOT NULL DEFAULT 0 CHECK (bodyweight IN (0, 1));
+	ALTER TABLE exercise ADD COLUMN retired INTEGER NOT NULL DEFAULT 0 CHECK (retired IN (0, 1));`
 ];
 
 /** The schema version the code expects, e.g. recorded in JSON backups. */
