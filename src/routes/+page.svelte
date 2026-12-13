@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { errorMessage } from '#lib/error-message.ts';
 	import { MOVEMENT_PATTERNS, type Exercise, type LogbookError } from '#lib/logbook/logbook.ts';
 	import { connectLogbook } from '#lib/worker/logbook-client.ts';
 	import type { LogbookClient } from '#lib/worker/protocol.ts';
@@ -15,8 +16,6 @@
 		InvalidMovementPattern: 'Choose a Movement Pattern.'
 	};
 
-	const describe = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 	onMount(() => {
 		logbook = connectLogbook();
 		void refresh();
@@ -26,7 +25,7 @@
 		try {
 			exercises = (await logbook?.listExercises()) ?? [];
 		} catch (e) {
-			error = `Couldn't load Exercises: ${describe(e)}`;
+			error = `Couldn't load Exercises: ${errorMessage(e)}`;
 		}
 	}
 
@@ -43,7 +42,7 @@
 			name = '';
 			await refresh();
 		} catch (e) {
-			error = `Couldn't save the Exercise: ${describe(e)}`;
+			error = `Couldn't save the Exercise: ${errorMessage(e)}`;
 		}
 	}
 </script>

@@ -13,7 +13,7 @@ export function connectLogbook(): LogbookClient {
 	worker.onmessage = ({ data: response }: MessageEvent<LogbookResponse>) => {
 		const pendingCall = pending.get(response.id);
 		pending.delete(response.id);
-		if (response.ok) pendingCall?.resolve(response.value);
+		if (response.status === 'returned') pendingCall?.resolve(response.value);
 		else pendingCall?.reject(new Error(response.message));
 	};
 	worker.onerror = (event) => {
