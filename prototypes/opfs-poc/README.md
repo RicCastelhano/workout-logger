@@ -26,6 +26,15 @@ Open http://127.0.0.1:8000. The page shows the verdict and the full state (worke
 | none | ✅ rows survive reload and restart | ❌ VFS not installed (no SharedArrayBuffer) |
 | COOP/COEP | ✅ | ✅ |
 
-### iOS Safari (by hand)
+### iOS Safari (by hand, iPhone OS 26.6.1, served from GitHub Pages without COOP/COEP)
 
-_To fill in: iOS version, normal tab, home-screen app, lock/unlock, `opfs` VFS (if a host with headers was tried)._
+| Check | `opfs-sahpool` |
+|---|---|
+| Safari tab: rows survive reload, lock/unlock, closing and reopening Safari | ✅ |
+| Home-screen app: rows survive being closed fully and reopened | ✅ |
+
+`opfs` was not tried on the phone: GitHub Pages can't send COOP/COEP headers, and `opfs-sahpool` already passed.
+
+## Verdict
+
+Use **`opfs-sahpool`** on a plain static host (GitHub Pages works). No cross-origin isolation headers are needed. Recorded in ADR-0001.
