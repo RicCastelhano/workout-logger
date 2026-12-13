@@ -1,765 +1,1913 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Workout Logger · Screen map (first release)</title>
-<style>
-	:root {
-		--ink: #16181d;
-		--muted: #6b7280;
-		--line: #e5e7eb;
-		--bg: #f4f5f7;
-		--card: #fff;
-		--accent: #2563eb;
-		--accent-soft: #dbeafe;
-		--ok: #15803d;
-		--ok-soft: #dcfce7;
-		--warn: #b45309;
-		--warn-soft: #fef3c7;
-		--danger: #b91c1c;
-		--danger-soft: #fee2e2;
-	}
-	* { box-sizing: border-box; }
-	body {
-		margin: 0;
-		font-family: system-ui, -apple-system, sans-serif;
-		color: var(--ink);
-		background: #e9ebef;
-	}
-	header.page {
-		padding: 2rem 2rem 1rem;
-		max-width: 1500px;
-		margin: 0 auto;
-	}
-	header.page h1 { margin: 0 0 .25rem; }
-	header.page p { margin: .25rem 0; color: var(--muted); max-width: 60rem; }
-	.legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .75rem; font-size: .85rem; }
-	.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Workout Logger · Screen map (first release)</title>
+		<style>
+			:root {
+				--ink: #16181d;
+				--muted: #6b7280;
+				--line: #e5e7eb;
+				--bg: #f4f5f7;
+				--card: #fff;
+				--accent: #2563eb;
+				--accent-soft: #dbeafe;
+				--ok: #15803d;
+				--ok-soft: #dcfce7;
+				--warn: #b45309;
+				--warn-soft: #fef3c7;
+				--danger: #b91c1c;
+				--danger-soft: #fee2e2;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				font-family:
+					system-ui,
+					-apple-system,
+					sans-serif;
+				color: var(--ink);
+				background: #e9ebef;
+			}
+			header.page {
+				padding: 2rem 2rem 1rem;
+				max-width: 1500px;
+				margin: 0 auto;
+			}
+			header.page h1 {
+				margin: 0 0 0.25rem;
+			}
+			header.page p {
+				margin: 0.25rem 0;
+				color: var(--muted);
+				max-width: 60rem;
+			}
+			.legend {
+				display: flex;
+				gap: 1rem;
+				flex-wrap: wrap;
+				margin-top: 0.75rem;
+				font-size: 0.85rem;
+			}
+			.legend span {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4rem;
+			}
 
-	section.group { max-width: 1500px; margin: 0 auto; padding: 1rem 2rem 2rem; }
-	section.group > h2 { margin: 1rem 0 .25rem; font-size: 1.2rem; }
-	section.group > p { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
-	.row { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+			section.group {
+				max-width: 1500px;
+				margin: 0 auto;
+				padding: 1rem 2rem 2rem;
+			}
+			section.group > h2 {
+				margin: 1rem 0 0.25rem;
+				font-size: 1.2rem;
+			}
+			section.group > p {
+				margin: 0 0 1rem;
+				color: var(--muted);
+				font-size: 0.9rem;
+			}
+			.row {
+				display: flex;
+				gap: 2rem;
+				flex-wrap: wrap;
+				align-items: flex-start;
+			}
 
-	/* Flow map */
-	.flow {
-		background: var(--card);
-		border-radius: 14px;
-		padding: 1.25rem;
-		overflow-x: auto;
-	}
-	.flow svg { display: block; min-width: 1100px; width: 100%; height: auto; }
-	.flow .node rect { fill: #fff; stroke: #94a3b8; stroke-width: 1.5; rx: 10; }
-	.flow .node.main rect { fill: var(--accent-soft); stroke: var(--accent); }
-	.flow .node.built rect { fill: var(--ok-soft); stroke: var(--ok); }
-	.flow .node text { font: 600 13px system-ui; fill: var(--ink); }
-	.flow .node text.sub { font: 400 11px system-ui; fill: var(--muted); }
-	.flow .edge { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
-	.flow .edge.dash { stroke-dasharray: 4 4; }
-	.flow .elabel { font: 11px system-ui; fill: var(--muted); }
+			/* Flow map */
+			.flow {
+				background: var(--card);
+				border-radius: 14px;
+				padding: 1.25rem;
+				overflow-x: auto;
+			}
+			.flow svg {
+				display: block;
+				min-width: 1100px;
+				width: 100%;
+				height: auto;
+			}
+			.flow .node rect {
+				fill: #fff;
+				stroke: #94a3b8;
+				stroke-width: 1.5;
+				rx: 10;
+			}
+			.flow .node.main rect {
+				fill: var(--accent-soft);
+				stroke: var(--accent);
+			}
+			.flow .node.built rect {
+				fill: var(--ok-soft);
+				stroke: var(--ok);
+			}
+			.flow .node text {
+				font: 600 13px system-ui;
+				fill: var(--ink);
+			}
+			.flow .node text.sub {
+				font: 400 11px system-ui;
+				fill: var(--muted);
+			}
+			.flow .edge {
+				stroke: #64748b;
+				stroke-width: 1.4;
+				fill: none;
+				marker-end: url(#arrow);
+			}
+			.flow .edge.dash {
+				stroke-dasharray: 4 4;
+			}
+			.flow .elabel {
+				font: 11px system-ui;
+				fill: var(--muted);
+			}
 
-	/* Phone */
-	figure.screen { margin: 0; width: 340px; }
-	figure.screen figcaption { margin-top: .6rem; font-size: .85rem; }
-	figure.screen figcaption b { display: block; font-size: .95rem; }
-	figure.screen figcaption .meta { color: var(--muted); }
-	.tag { display: inline-block; font-size: .7rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; }
-	.tag.built { background: var(--ok-soft); color: var(--ok); }
-	.tag.planned { background: var(--accent-soft); color: var(--accent); }
+			/* Phone */
+			figure.screen {
+				margin: 0;
+				width: 340px;
+			}
+			figure.screen figcaption {
+				margin-top: 0.6rem;
+				font-size: 0.85rem;
+			}
+			figure.screen figcaption b {
+				display: block;
+				font-size: 0.95rem;
+			}
+			figure.screen figcaption .meta {
+				color: var(--muted);
+			}
+			.tag {
+				display: inline-block;
+				font-size: 0.7rem;
+				font-weight: 600;
+				padding: 0.1rem 0.45rem;
+				border-radius: 999px;
+			}
+			.tag.built {
+				background: var(--ok-soft);
+				color: var(--ok);
+			}
+			.tag.planned {
+				background: var(--accent-soft);
+				color: var(--accent);
+			}
 
-	.phone {
-		width: 340px;
-		height: 700px;
-		border-radius: 44px;
-		background: #111;
-		padding: 12px;
-		box-shadow: 0 10px 30px rgba(0,0,0,.18);
-	}
-	.display {
-		position: relative;
-		height: 100%;
-		border-radius: 34px;
-		overflow: hidden;
-		background: var(--bg);
-		display: flex;
-		flex-direction: column;
-		font-size: 14px;
-	}
-	.status {
-		height: 40px; flex: none;
-		display: flex; justify-content: space-between; align-items: center;
-		padding: 0 22px; font-size: 12px; font-weight: 600;
-	}
-	.notch { width: 90px; height: 24px; background: #111; border-radius: 14px; }
-	.appbar {
-		flex: none;
-		padding: 4px 16px 10px;
-		display: flex; align-items: center; gap: 8px;
-	}
-	.appbar h3 { margin: 0; font-size: 22px; flex: 1; }
-	.appbar .back { color: var(--accent); font-size: 15px; }
-	.appbar .action { color: var(--accent); font-size: 14px; font-weight: 600; }
-	.body { flex: 1; overflow: hidden; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-	.tabs {
-		flex: none;
-		display: grid; grid-template-columns: repeat(4, 1fr);
-		background: #fff; border-top: 1px solid var(--line);
-		padding: 6px 0 18px; font-size: 10.5px; text-align: center; color: var(--muted);
-	}
-	.tabs div::before { content: ''; display: block; width: 22px; height: 22px; margin: 0 auto 2px; border-radius: 6px; background: #d1d5db; }
-	.tabs .on { color: var(--accent); font-weight: 600; }
-	.tabs .on::before { background: var(--accent); }
+			.phone {
+				width: 340px;
+				height: 700px;
+				border-radius: 44px;
+				background: #111;
+				padding: 12px;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+			}
+			.display {
+				position: relative;
+				height: 100%;
+				border-radius: 34px;
+				overflow: hidden;
+				background: var(--bg);
+				display: flex;
+				flex-direction: column;
+				font-size: 14px;
+			}
+			.status {
+				height: 40px;
+				flex: none;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 0 22px;
+				font-size: 12px;
+				font-weight: 600;
+			}
+			.notch {
+				width: 90px;
+				height: 24px;
+				background: #111;
+				border-radius: 14px;
+			}
+			.appbar {
+				flex: none;
+				padding: 4px 16px 10px;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.appbar h3 {
+				margin: 0;
+				font-size: 22px;
+				flex: 1;
+			}
+			.appbar .back {
+				color: var(--accent);
+				font-size: 15px;
+			}
+			.appbar .action {
+				color: var(--accent);
+				font-size: 14px;
+				font-weight: 600;
+			}
+			.body {
+				flex: 1;
+				overflow: hidden;
+				padding: 0 12px 12px;
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+			.tabs {
+				flex: none;
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				background: #fff;
+				border-top: 1px solid var(--line);
+				padding: 6px 0 18px;
+				font-size: 10.5px;
+				text-align: center;
+				color: var(--muted);
+			}
+			.tabs div::before {
+				content: '';
+				display: block;
+				width: 22px;
+				height: 22px;
+				margin: 0 auto 2px;
+				border-radius: 6px;
+				background: #d1d5db;
+			}
+			.tabs .on {
+				color: var(--accent);
+				font-weight: 600;
+			}
+			.tabs .on::before {
+				background: var(--accent);
+			}
 
-	.card { background: var(--card); border-radius: 14px; padding: 12px; }
-	.card h4 { margin: 0 0 6px; font-size: 14px; }
-	.muted { color: var(--muted); }
-	.small { font-size: 12px; }
-	.tiny { font-size: 11px; }
-	.between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-	.stack { display: flex; flex-direction: column; gap: 6px; }
-	.btn {
-		display: block; text-align: center; padding: 12px; border-radius: 12px;
-		background: var(--accent); color: #fff; font-weight: 600;
-	}
-	.btn.ghost { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
-	.btn.danger { background: #fff; color: var(--danger); border: 1.5px solid var(--danger-soft); }
-	.btn.sm { padding: 8px; font-size: 13px; border-radius: 10px; }
-	.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eef0f3; color: #374151; }
-	.pill.blue { background: var(--accent-soft); color: var(--accent); }
-	.pill.green { background: var(--ok-soft); color: var(--ok); }
-	.pill.amber { background: var(--warn-soft); color: var(--warn); }
-	.pill.red { background: var(--danger-soft); color: var(--danger); }
-	.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #eef0f3; border-radius: 10px; padding: 3px; font-size: 12px; text-align: center; }
-	.seg div { padding: 6px 4px; border-radius: 8px; color: #374151; }
-	.seg .on { background: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-	.field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
-	.input { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 10px; color: var(--ink); font-size: 14px; }
-	.input.focus { border-color: var(--accent); }
-	.input.locked { background: #f3f4f6; color: var(--muted); }
-	.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-	.box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #9ca3af; flex: none; }
-	.box.on { background: var(--accent); border-color: var(--accent); position: relative; }
-	.box.on::after { content: '✓'; color: #fff; font-size: 12px; position: absolute; inset: 0; display: grid; place-items: center; }
-	.list { background: #fff; border-radius: 14px; overflow: hidden; }
-	.list .item { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-	.list .item:last-child { border-bottom: 0; }
-	.list .head { padding: 6px 12px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: #fafafa; border-bottom: 1px solid var(--line); }
-	.chev::after { content: '›'; color: #9ca3af; font-size: 18px; }
-	.slot { background: #fff; border-radius: 14px; padding: 10px 12px; }
-	.slot.done { opacity: .75; }
-	.slot.skipped { background: #f3f4f6; color: var(--muted); }
-	.slot.open { outline: 2px solid var(--accent); }
-	.slot .title { display: flex; justify-content: space-between; align-items: center; }
-	.slot .pattern { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-	.sets { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 8px; font-size: 13px; margin-top: 6px; }
-	.sets .n { color: var(--muted); }
-	.ref { background: var(--warn-soft); color: #78350f; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
-	.entry { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; margin-top: 8px; }
-	.entry.uni { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
-	.entry.uni .stepper i { width: 20px; }
-	.entry.uni .stepper b { font-size: 14px; }
-	.entry.uni .btn.sm { padding: 8px 6px; }
-	.stepper { display: flex; align-items: center; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
-	.stepper b { flex: 1; text-align: center; font-size: 16px; }
-	.stepper i { font-style: normal; width: 28px; text-align: center; color: var(--accent); font-size: 18px; padding: 6px 0; }
-	.stat { background: #fff; border-radius: 14px; padding: 10px 12px; }
-	.stat .v { font-size: 22px; font-weight: 700; }
-	.stat .l { font-size: 11px; color: var(--muted); }
-	.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-	.weeks { display: grid; grid-template-columns: 52px repeat(4, 1fr); gap: 4px; font-size: 10.5px; text-align: center; align-items: center; }
-	.weeks .w { padding: 6px 0; border-radius: 6px; background: #eef0f3; }
-	.weeks .past { background: var(--ok-soft); color: var(--ok); }
-	.weeks .now { background: var(--accent); color: #fff; font-weight: 700; }
-	.sheet-dim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
-	.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 22px 22px 0 0; padding: 8px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
-	.grabber { width: 40px; height: 5px; border-radius: 3px; background: #cbd5e1; margin: 2px auto 4px; }
-	.sheet h3 { margin: 0; font-size: 18px; }
-	.radio { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-	.radio:last-child { border-bottom: 0; }
-	.dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #9ca3af; flex: none; }
-	.dot.on { border: 5px solid var(--accent); }
-	.big-timer { font-size: 44px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-	.alert { background: var(--danger-soft); color: var(--danger); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
-	.note { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 52px; font-size: 13px; color: #374151; }
-	.banner { background: var(--accent); color: #fff; border-radius: 14px; padding: 12px; }
-	.banner .small { opacity: .85; }
-</style>
-</head>
-<body>
+			.card {
+				background: var(--card);
+				border-radius: 14px;
+				padding: 12px;
+			}
+			.card h4 {
+				margin: 0 0 6px;
+				font-size: 14px;
+			}
+			.muted {
+				color: var(--muted);
+			}
+			.small {
+				font-size: 12px;
+			}
+			.tiny {
+				font-size: 11px;
+			}
+			.between {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+			}
+			.stack {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+			}
+			.btn {
+				display: block;
+				text-align: center;
+				padding: 12px;
+				border-radius: 12px;
+				background: var(--accent);
+				color: #fff;
+				font-weight: 600;
+			}
+			.btn.ghost {
+				background: #fff;
+				color: var(--accent);
+				border: 1.5px solid var(--accent);
+			}
+			.btn.danger {
+				background: #fff;
+				color: var(--danger);
+				border: 1.5px solid var(--danger-soft);
+			}
+			.btn.sm {
+				padding: 8px;
+				font-size: 13px;
+				border-radius: 10px;
+			}
+			.pill {
+				display: inline-block;
+				padding: 2px 8px;
+				border-radius: 999px;
+				font-size: 11px;
+				font-weight: 600;
+				background: #eef0f3;
+				color: #374151;
+			}
+			.pill.blue {
+				background: var(--accent-soft);
+				color: var(--accent);
+			}
+			.pill.green {
+				background: var(--ok-soft);
+				color: var(--ok);
+			}
+			.pill.amber {
+				background: var(--warn-soft);
+				color: var(--warn);
+			}
+			.pill.red {
+				background: var(--danger-soft);
+				color: var(--danger);
+			}
+			.seg {
+				display: grid;
+				grid-auto-flow: column;
+				grid-auto-columns: 1fr;
+				background: #eef0f3;
+				border-radius: 10px;
+				padding: 3px;
+				font-size: 12px;
+				text-align: center;
+			}
+			.seg div {
+				padding: 6px 4px;
+				border-radius: 8px;
+				color: #374151;
+			}
+			.seg .on {
+				background: #fff;
+				font-weight: 600;
+				box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+			}
+			.field {
+				display: flex;
+				flex-direction: column;
+				gap: 3px;
+				font-size: 12px;
+				color: var(--muted);
+			}
+			.input {
+				background: #fff;
+				border: 1.5px solid var(--line);
+				border-radius: 10px;
+				padding: 9px 10px;
+				color: var(--ink);
+				font-size: 14px;
+			}
+			.input.focus {
+				border-color: var(--accent);
+			}
+			.input.locked {
+				background: #f3f4f6;
+				color: var(--muted);
+			}
+			.check {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-size: 13px;
+			}
+			.box {
+				width: 18px;
+				height: 18px;
+				border-radius: 5px;
+				border: 1.5px solid #9ca3af;
+				flex: none;
+			}
+			.box.on {
+				background: var(--accent);
+				border-color: var(--accent);
+				position: relative;
+			}
+			.box.on::after {
+				content: '✓';
+				color: #fff;
+				font-size: 12px;
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+			}
+			.list {
+				background: #fff;
+				border-radius: 14px;
+				overflow: hidden;
+			}
+			.list .item {
+				padding: 10px 12px;
+				border-bottom: 1px solid var(--line);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+			}
+			.list .item:last-child {
+				border-bottom: 0;
+			}
+			.list .head {
+				padding: 6px 12px;
+				font-size: 11px;
+				font-weight: 700;
+				color: var(--muted);
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				background: #fafafa;
+				border-bottom: 1px solid var(--line);
+			}
+			.chev::after {
+				content: '›';
+				color: #9ca3af;
+				font-size: 18px;
+			}
+			.slot {
+				background: #fff;
+				border-radius: 14px;
+				padding: 10px 12px;
+			}
+			.slot.done {
+				opacity: 0.75;
+			}
+			.slot.skipped {
+				background: #f3f4f6;
+				color: var(--muted);
+			}
+			.slot.open {
+				outline: 2px solid var(--accent);
+			}
+			.slot .title {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+			.slot .pattern {
+				font-size: 11px;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				color: var(--muted);
+			}
+			.sets {
+				display: grid;
+				grid-template-columns: 26px 1fr auto;
+				gap: 4px 8px;
+				font-size: 13px;
+				margin-top: 6px;
+			}
+			.sets .n {
+				color: var(--muted);
+			}
+			.ref {
+				background: var(--warn-soft);
+				color: #78350f;
+				border-radius: 8px;
+				padding: 6px 8px;
+				font-size: 12px;
+			}
+			.entry {
+				display: grid;
+				grid-template-columns: 1fr 1fr auto;
+				gap: 6px;
+				align-items: end;
+				margin-top: 8px;
+			}
+			.entry.uni {
+				grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+			}
+			.entry.uni .stepper i {
+				width: 20px;
+			}
+			.entry.uni .stepper b {
+				font-size: 14px;
+			}
+			.entry.uni .btn.sm {
+				padding: 8px 6px;
+			}
+			.stepper {
+				display: flex;
+				align-items: center;
+				background: #fff;
+				border: 1.5px solid var(--line);
+				border-radius: 10px;
+				overflow: hidden;
+			}
+			.stepper b {
+				flex: 1;
+				text-align: center;
+				font-size: 16px;
+			}
+			.stepper i {
+				font-style: normal;
+				width: 28px;
+				text-align: center;
+				color: var(--accent);
+				font-size: 18px;
+				padding: 6px 0;
+			}
+			.stat {
+				background: #fff;
+				border-radius: 14px;
+				padding: 10px 12px;
+			}
+			.stat .v {
+				font-size: 22px;
+				font-weight: 700;
+			}
+			.stat .l {
+				font-size: 11px;
+				color: var(--muted);
+			}
+			.grid2 {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+			}
+			.weeks {
+				display: grid;
+				grid-template-columns: 52px repeat(4, 1fr);
+				gap: 4px;
+				font-size: 10.5px;
+				text-align: center;
+				align-items: center;
+			}
+			.weeks .w {
+				padding: 6px 0;
+				border-radius: 6px;
+				background: #eef0f3;
+			}
+			.weeks .past {
+				background: var(--ok-soft);
+				color: var(--ok);
+			}
+			.weeks .now {
+				background: var(--accent);
+				color: #fff;
+				font-weight: 700;
+			}
+			.sheet-dim {
+				position: absolute;
+				inset: 0;
+				background: rgba(0, 0, 0, 0.35);
+			}
+			.sheet {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				background: var(--bg);
+				border-radius: 22px 22px 0 0;
+				padding: 8px 14px 24px;
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+			.grabber {
+				width: 40px;
+				height: 5px;
+				border-radius: 3px;
+				background: #cbd5e1;
+				margin: 2px auto 4px;
+			}
+			.sheet h3 {
+				margin: 0;
+				font-size: 18px;
+			}
+			.radio {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 10px 12px;
+				border-bottom: 1px solid var(--line);
+			}
+			.radio:last-child {
+				border-bottom: 0;
+			}
+			.dot {
+				width: 18px;
+				height: 18px;
+				border-radius: 50%;
+				border: 1.5px solid #9ca3af;
+				flex: none;
+			}
+			.dot.on {
+				border: 5px solid var(--accent);
+			}
+			.big-timer {
+				font-size: 44px;
+				font-weight: 700;
+				text-align: center;
+				font-variant-numeric: tabular-nums;
+				letter-spacing: -0.02em;
+			}
+			.alert {
+				background: var(--danger-soft);
+				color: var(--danger);
+				border-radius: 10px;
+				padding: 8px 10px;
+				font-size: 12px;
+			}
+			.note {
+				background: #fff;
+				border: 1.5px solid var(--line);
+				border-radius: 10px;
+				padding: 8px 10px;
+				min-height: 52px;
+				font-size: 13px;
+				color: #374151;
+			}
+			.banner {
+				background: var(--accent);
+				color: #fff;
+				border-radius: 14px;
+				padding: 12px;
+			}
+			.banner .small {
+				opacity: 0.85;
+			}
+		</style>
+	</head>
+	<body>
+		<header class="page">
+			<h1>Workout Logger: screen map</h1>
+			<p>
+				Wireframes for the first release, based on the spec (issue #2) and the slice issues #4 to
+				#19. These are low-fidelity: they show what goes on each screen and how you get between
+				them, not the final visual design. Terms follow <code>GLOSSARY.md</code>.
+			</p>
+			<p>
+				The sample data is one lifter in <b>Cycle 2 · Wave 1 · Week 2 (Progression Week)</b>,
+				rotating between <b>Session A</b> and <b>Session B</b>.
+			</p>
+			<div class="legend">
+				<span><span class="tag built">Built</span> exists on this branch</span>
+				<span><span class="tag planned">Planned</span> not built yet (issue number shown)</span>
+			</div>
+		</header>
 
-<header class="page">
-	<h1>Workout Logger: screen map</h1>
-	<p>Wireframes for the first release, based on the spec (issue #2) and the slice issues #4 to #19. These are low-fidelity: they show what goes on each screen and how you get between them, not the final visual design. Terms follow <code>GLOSSARY.md</code>.</p>
-	<p>The sample data is one lifter in <b>Cycle 2 · Wave 1 · Week 2 (Progression Week)</b>, rotating between <b>Session A</b> and <b>Session B</b>.</p>
-	<div class="legend">
-		<span><span class="tag built">Built</span> exists on this branch</span>
-		<span><span class="tag planned">Planned</span> not built yet (issue number shown)</span>
-	</div>
-</header>
+		<!-- ================= FLOW ================= -->
+		<section class="group">
+			<h2>Navigation flow</h2>
+			<p>
+				Four bottom tabs: Today, History, Exercises, Cycle. Backup lives under Cycle → Settings. The
+				Active Session takes over the screen until it is finished or discarded.
+			</p>
+			<div class="flow">
+				<svg viewBox="0 0 1200 420" role="img" aria-label="Navigation flow between screens">
+					<defs>
+						<marker
+							id="arrow"
+							viewBox="0 0 10 10"
+							refX="9"
+							refY="5"
+							markerWidth="7"
+							markerHeight="7"
+							orient="auto-start-reverse"
+						>
+							<path d="M0,0 L10,5 L0,10 z" fill="#64748b" />
+						</marker>
+					</defs>
 
-<!-- ================= FLOW ================= -->
-<section class="group">
-	<h2>Navigation flow</h2>
-	<p>Four bottom tabs: Today, History, Exercises, Cycle. Backup lives under Cycle → Settings. The Active Session takes over the screen until it is finished or discarded.</p>
-	<div class="flow">
-		<svg viewBox="0 0 1200 420" role="img" aria-label="Navigation flow between screens">
-			<defs>
-				<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-					<path d="M0,0 L10,5 L0,10 z" fill="#64748b" />
-				</marker>
-			</defs>
+					<!-- tabs row -->
+					<g class="node main">
+						<rect x="20" y="30" width="170" height="54" />
+						<text x="35" y="54">Today</text>
+						<text class="sub" x="35" y="72">Cycle · Wave · Week</text>
+					</g>
+					<g class="node main">
+						<rect x="20" y="130" width="170" height="54" />
+						<text x="35" y="154">History</text>
+						<text class="sub" x="35" y="172">Finished Sessions</text>
+					</g>
+					<g class="node built">
+						<rect x="20" y="230" width="170" height="54" />
+						<text x="35" y="254">Exercises</text>
+						<text class="sub" x="35" y="272">Grouped by pattern</text>
+					</g>
+					<g class="node main">
+						<rect x="20" y="330" width="170" height="54" />
+						<text x="35" y="354">Cycle</text>
+						<text class="sub" x="35" y="372">Waves + Templates</text>
+					</g>
 
-			<!-- tabs row -->
-			<g class="node main"><rect x="20" y="30" width="170" height="54"/><text x="35" y="54">Today</text><text class="sub" x="35" y="72">Cycle · Wave · Week</text></g>
-			<g class="node main"><rect x="20" y="130" width="170" height="54"/><text x="35" y="154">History</text><text class="sub" x="35" y="172">Finished Sessions</text></g>
-			<g class="node built"><rect x="20" y="230" width="170" height="54"/><text x="35" y="254">Exercises</text><text class="sub" x="35" y="272">Grouped by pattern</text></g>
-			<g class="node main"><rect x="20" y="330" width="170" height="54"/><text x="35" y="354">Cycle</text><text class="sub" x="35" y="372">Waves + Templates</text></g>
+					<!-- today path -->
+					<g class="node">
+						<rect x="260" y="30" width="170" height="54" />
+						<text x="275" y="54">Start Session</text>
+						<text class="sub" x="275" y="72">Template · Type · Week</text>
+					</g>
+					<g class="node">
+						<rect x="500" y="10" width="190" height="44" />
+						<text x="515" y="37">Active Session · Normal</text>
+					</g>
+					<g class="node">
+						<rect x="500" y="62" width="190" height="44" />
+						<text x="515" y="89">Active Session · EMOM</text>
+					</g>
+					<g class="node">
+						<rect x="500" y="114" width="190" height="44" />
+						<text x="515" y="141">Active Session · AMRAP</text>
+					</g>
+					<g class="node">
+						<rect x="770" y="40" width="170" height="54" />
+						<text x="785" y="64">Finish Session</text>
+						<text class="sub" x="785" y="82">Totals · note</text>
+					</g>
+					<g class="node">
+						<rect x="1010" y="130" width="170" height="54" />
+						<text x="1025" y="154">Session detail</text>
+						<text class="sub" x="1025" y="172">Editable, not discardable</text>
+					</g>
 
-			<!-- today path -->
-			<g class="node"><rect x="260" y="30" width="170" height="54"/><text x="275" y="54">Start Session</text><text class="sub" x="275" y="72">Template · Type · Week</text></g>
-			<g class="node"><rect x="500" y="10" width="190" height="44"/><text x="515" y="37">Active Session · Normal</text></g>
-			<g class="node"><rect x="500" y="62" width="190" height="44"/><text x="515" y="89">Active Session · EMOM</text></g>
-			<g class="node"><rect x="500" y="114" width="190" height="44"/><text x="515" y="141">Active Session · AMRAP</text></g>
-			<g class="node"><rect x="770" y="40" width="170" height="54"/><text x="785" y="64">Finish Session</text><text class="sub" x="785" y="82">Totals · note</text></g>
-			<g class="node"><rect x="1010" y="130" width="170" height="54"/><text x="1025" y="154">Session detail</text><text class="sub" x="1025" y="172">Editable, not discardable</text></g>
+					<path class="edge" d="M190,57 H258" />
+					<text class="elabel" x="200" y="50">Start</text>
+					<path class="edge" d="M430,57 C465,57 465,32 498,32" />
+					<path class="edge" d="M430,57 H498" />
+					<path class="edge" d="M430,57 C465,57 465,136 498,136" />
+					<path class="edge" d="M690,32 C730,32 730,60 768,60" />
+					<path class="edge" d="M690,84 H768" />
+					<path class="edge" d="M690,136 C730,136 730,80 768,80" />
+					<path class="edge" d="M940,67 C985,67 985,150 1008,150" />
+					<text class="elabel" x="950" y="100">Finish</text>
+					<path class="edge dash" d="M190,48 C330,0 420,10 498,26" />
+					<text class="elabel" x="250" y="14">Resume Active Session</text>
+					<path class="edge dash" d="M855,94 C855,230 300,240 190,74" />
+					<text class="elabel" x="600" y="222">Discard → back to Today, no trace</text>
 
-			<path class="edge" d="M190,57 H258"/>
-			<text class="elabel" x="200" y="50">Start</text>
-			<path class="edge" d="M430,57 C465,57 465,32 498,32"/>
-			<path class="edge" d="M430,57 H498"/>
-			<path class="edge" d="M430,57 C465,57 465,136 498,136"/>
-			<path class="edge" d="M690,32 C730,32 730,60 768,60"/>
-			<path class="edge" d="M690,84 H768"/>
-			<path class="edge" d="M690,136 C730,136 730,80 768,80"/>
-			<path class="edge" d="M940,67 C985,67 985,150 1008,150"/>
-			<text class="elabel" x="950" y="100">Finish</text>
-			<path class="edge dash" d="M190,48 C330,0 420,10 498,26"/>
-			<text class="elabel" x="250" y="14">Resume Active Session</text>
-			<path class="edge dash" d="M855,94 C855,230 300,240 190,74"/>
-			<text class="elabel" x="600" y="222">Discard → back to Today, no trace</text>
+					<!-- history -->
+					<path class="edge" d="M190,157 C600,157 800,157 1008,157" />
+					<text class="elabel" x="300" y="150">Tap a Session</text>
 
-			<!-- history -->
-			<path class="edge" d="M190,157 C600,157 800,157 1008,157"/>
-			<text class="elabel" x="300" y="150">Tap a Session</text>
+					<!-- exercises -->
+					<g class="node">
+						<rect x="260" y="230" width="170" height="54" />
+						<text x="275" y="254">Exercise editor</text>
+						<text class="sub" x="275" y="272">Flags · rename · retire</text>
+					</g>
+					<path class="edge" d="M190,257 H258" />
+					<text class="elabel" x="198" y="250">Add / tap</text>
 
-			<!-- exercises -->
-			<g class="node"><rect x="260" y="230" width="170" height="54"/><text x="275" y="254">Exercise editor</text><text class="sub" x="275" y="272">Flags · rename · retire</text></g>
-			<path class="edge" d="M190,257 H258"/>
-			<text class="elabel" x="198" y="250">Add / tap</text>
+					<!-- cycle -->
+					<g class="node">
+						<rect x="260" y="330" width="170" height="54" />
+						<text x="275" y="354">New Cycle</text>
+						<text class="sub" x="275" y="372">Copy previous Templates</text>
+					</g>
+					<g class="node">
+						<rect x="500" y="330" width="190" height="54" />
+						<text x="515" y="354">Template editor</text>
+						<text class="sub" x="515" y="372">One Exercise per Slot</text>
+					</g>
+					<g class="node">
+						<rect x="770" y="330" width="170" height="54" />
+						<text x="785" y="354">Settings · Backup</text>
+						<text class="sub" x="785" y="372">Export / import JSON</text>
+					</g>
+					<path class="edge" d="M190,357 H258" />
+					<path class="edge" d="M430,357 H498" />
+					<path class="edge dash" d="M105,384 C105,410 855,410 855,386" />
+					<text class="elabel" x="420" y="404">Settings</text>
+				</svg>
+			</div>
+		</section>
 
-			<!-- cycle -->
-			<g class="node"><rect x="260" y="330" width="170" height="54"/><text x="275" y="354">New Cycle</text><text class="sub" x="275" y="372">Copy previous Templates</text></g>
-			<g class="node"><rect x="500" y="330" width="190" height="54"/><text x="515" y="354">Template editor</text><text class="sub" x="515" y="372">One Exercise per Slot</text></g>
-			<g class="node"><rect x="770" y="330" width="170" height="54"/><text x="785" y="354">Settings · Backup</text><text class="sub" x="785" y="372">Export / import JSON</text></g>
-			<path class="edge" d="M190,357 H258"/>
-			<path class="edge" d="M430,357 H498"/>
-			<path class="edge dash" d="M105,384 C105,410 855,410 855,386"/>
-			<text class="elabel" x="420" y="404">Settings</text>
-		</svg>
-	</div>
-</section>
-
-<!-- ================= TODAY ================= -->
-<section class="group">
-	<h2>1 · Today and starting a Session</h2>
-	<p>The home screen says where you are in the Cycle and gets you into a Session in two taps. The app suggests the next Template and Week Type, and you can override both.</p>
-	<div class="row">
-
-		<!-- Today (no active session) -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>Today</h3></div>
-				<div class="body">
-					<div class="card">
-						<div class="between"><h4>Cycle 2 · Wave 1</h4><span class="pill blue">Progression Week</span></div>
-						<div class="muted small">Week 2 of 12 · Mon 7 – Sun 13 Dec</div>
-						<div class="weeks" style="margin-top:10px">
-							<div class="muted">Wave 1</div><div class="w past">Base</div><div class="w now">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
-							<div class="muted">Wave 2</div><div class="w">Base</div><div class="w">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
-							<div class="muted">Wave 3</div><div class="w">Base</div><div class="w">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
+		<!-- ================= TODAY ================= -->
+		<section class="group">
+			<h2>1 · Today and starting a Session</h2>
+			<p>
+				The home screen says where you are in the Cycle and gets you into a Session in two taps. The
+				app suggests the next Template and Week Type, and you can override both.
+			</p>
+			<div class="row">
+				<!-- Today (no active session) -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar"><h3>Today</h3></div>
+							<div class="body">
+								<div class="card">
+									<div class="between">
+										<h4>Cycle 2 · Wave 1</h4>
+										<span class="pill blue">Progression Week</span>
+									</div>
+									<div class="muted small">Week 2 of 12 · Mon 7 – Sun 13 Dec</div>
+									<div class="weeks" style="margin-top: 10px">
+										<div class="muted">Wave 1</div>
+										<div class="w past">Base</div>
+										<div class="w now">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+										<div class="muted">Wave 2</div>
+										<div class="w">Base</div>
+										<div class="w">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+										<div class="muted">Wave 3</div>
+										<div class="w">Base</div>
+										<div class="w">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+									</div>
+								</div>
+								<div class="card stack">
+									<div class="muted small">Up next</div>
+									<div class="between">
+										<b style="font-size: 18px">Session B</b
+										><span class="muted small">last: A on Wed</span>
+									</div>
+									<div class="small muted">
+										Push-Up · Pull-Up · Kettlebell Swing · Front Squat · Reverse Lunge · Suitcase
+										Carry
+									</div>
+									<div class="btn" style="margin-top: 6px">Start Session</div>
+								</div>
+								<div class="card">
+									<h4>This week</h4>
+									<div class="list" style="border: 1px solid var(--line)">
+										<div class="item">
+											<span>Wed 9 · Session A <span class="pill">Normal</span></span
+											><span class="muted small">186 reps</span>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="tabs">
+								<div class="on">Today</div>
+								<div>History</div>
+								<div>Exercises</div>
+								<div>Cycle</div>
+							</div>
 						</div>
 					</div>
-					<div class="card stack">
-						<div class="muted small">Up next</div>
-						<div class="between"><b style="font-size:18px">Session B</b><span class="muted small">last: A on Wed</span></div>
-						<div class="small muted">Push-Up · Pull-Up · Kettlebell Swing · Front Squat · Reverse Lunge · Suitcase Carry</div>
-						<div class="btn" style="margin-top:6px">Start Session</div>
-					</div>
-					<div class="card">
-						<h4>This week</h4>
-						<div class="list" style="border:1px solid var(--line)">
-							<div class="item"><span>Wed 9 · Session A <span class="pill">Normal</span></span><span class="muted small">186 reps</span></div>
+					<figcaption>
+						<b>Today</b><span class="tag planned">Planned</span>
+						<span class="meta">#7 #9 #10 · stories 16, 18, 21</span>
+					</figcaption>
+				</figure>
+
+				<!-- Start Session sheet -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar"><h3>Today</h3></div>
+							<div class="body">
+								<div class="card" style="height: 160px"></div>
+								<div class="card" style="height: 120px"></div>
+							</div>
+							<div class="sheet-dim"></div>
+							<div class="sheet">
+								<div class="grabber"></div>
+								<h3>Start Session</h3>
+								<div class="field">
+									Session Template
+									<div class="list">
+										<div class="radio">
+											<span class="dot"></span><span style="flex: 1">Session A</span>
+										</div>
+										<div class="radio">
+											<span class="dot on"></span><span style="flex: 1">Session B</span
+											><span class="pill green">Suggested</span>
+										</div>
+									</div>
+								</div>
+								<div class="field">
+									Session Type
+									<div class="seg">
+										<div class="on">Normal</div>
+										<div>EMOM</div>
+										<div>AMRAP</div>
+									</div>
+								</div>
+								<div class="field">
+									Week Type for this Training Week
+									<div class="seg">
+										<div>Baseline</div>
+										<div class="on">Progression</div>
+										<div>Deload</div>
+									</div>
+									<span class="tiny"
+										>Suggested from last week (Baseline). Set once per week, shared by every Session
+										in it.</span
+									>
+								</div>
+								<div class="btn">Start</div>
+							</div>
 						</div>
 					</div>
-				</div>
-				<div class="tabs"><div class="on">Today</div><div>History</div><div>Exercises</div><div>Cycle</div></div>
-			</div></div>
-			<figcaption><b>Today</b><span class="tag planned">Planned</span> <span class="meta">#7 #9 #10 · stories 16, 18, 21</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>Start Session sheet</b><span class="tag planned">Planned</span>
+						<span class="meta">#8 #9 #10 · stories 19, 21–24</span>
+					</figcaption>
+				</figure>
 
-		<!-- Start Session sheet -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>Today</h3></div>
-				<div class="body"><div class="card" style="height:160px"></div><div class="card" style="height:120px"></div></div>
-				<div class="sheet-dim"></div>
-				<div class="sheet">
-					<div class="grabber"></div>
-					<h3>Start Session</h3>
-					<div class="field">Session Template
-						<div class="list">
-							<div class="radio"><span class="dot"></span><span style="flex:1">Session A</span></div>
-							<div class="radio"><span class="dot on"></span><span style="flex:1">Session B</span><span class="pill green">Suggested</span></div>
+				<!-- Today with Active Session -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar"><h3>Today</h3></div>
+							<div class="body">
+								<div class="banner stack">
+									<div class="small">Active Session · started 18:02</div>
+									<b style="font-size: 18px">Session B · Normal</b>
+									<div class="small">3 of 6 Slots done · 9 Sets logged</div>
+									<div class="btn" style="background: #fff; color: var(--accent); margin-top: 4px">
+										Resume
+									</div>
+								</div>
+								<div class="card">
+									<div class="between">
+										<h4>Cycle 2 · Wave 1</h4>
+										<span class="pill blue">Progression Week</span>
+									</div>
+									<div class="muted small">Week 2 of 12</div>
+								</div>
+								<div class="card stack">
+									<div class="muted small">Start Session</div>
+									<div class="btn ghost" style="opacity: 0.5">Start Session</div>
+									<div class="alert">
+										Only one Active Session at a time. Finish or discard it first.
+									</div>
+								</div>
+							</div>
+							<div class="tabs">
+								<div class="on">Today</div>
+								<div>History</div>
+								<div>Exercises</div>
+								<div>Cycle</div>
+							</div>
 						</div>
 					</div>
-					<div class="field">Session Type
-						<div class="seg"><div class="on">Normal</div><div>EMOM</div><div>AMRAP</div></div>
-					</div>
-					<div class="field">Week Type for this Training Week
-						<div class="seg"><div>Baseline</div><div class="on">Progression</div><div>Deload</div></div>
-						<span class="tiny">Suggested from last week (Baseline). Set once per week, shared by every Session in it.</span>
-					</div>
-					<div class="btn">Start</div>
-				</div>
-			</div></div>
-			<figcaption><b>Start Session sheet</b><span class="tag planned">Planned</span> <span class="meta">#8 #9 #10 · stories 19, 21–24</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>Today, with an Active Session</b><span class="tag planned">Planned</span>
+						<span class="meta">#8 · stories 24, 25</span>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
 
-		<!-- Today with Active Session -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>Today</h3></div>
-				<div class="body">
-					<div class="banner stack">
-						<div class="small">Active Session · started 18:02</div>
-						<b style="font-size:18px">Session B · Normal</b>
-						<div class="small">3 of 6 Slots done · 9 Sets logged</div>
-						<div class="btn" style="background:#fff;color:var(--accent);margin-top:4px">Resume</div>
-					</div>
-					<div class="card">
-						<div class="between"><h4>Cycle 2 · Wave 1</h4><span class="pill blue">Progression Week</span></div>
-						<div class="muted small">Week 2 of 12</div>
-					</div>
-					<div class="card stack">
-						<div class="muted small">Start Session</div>
-						<div class="btn ghost" style="opacity:.5">Start Session</div>
-						<div class="alert">Only one Active Session at a time. Finish or discard it first.</div>
-					</div>
-				</div>
-				<div class="tabs"><div class="on">Today</div><div>History</div><div>Exercises</div><div>Cycle</div></div>
-			</div></div>
-			<figcaption><b>Today, with an Active Session</b><span class="tag planned">Planned</span> <span class="meta">#8 · stories 24, 25</span></figcaption>
-		</figure>
-	</div>
-</section>
-
-<!-- ================= ACTIVE SESSION ================= -->
-<section class="group">
-	<h2>2 · Logging the Active Session</h2>
-	<p>Each Set is saved the moment you tap Log. The next Set is pre-filled from the previous one. The "last time" box shows the latest finished Session with the same Template and Session Type, or nothing if there isn't one.</p>
-	<div class="row">
-
-		<!-- Normal -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Today</span><h3 style="font-size:17px;text-align:center">Session A · Normal</h3><span class="action">Finish</span></div>
-				<div class="body" style="gap:8px">
-					<div class="slot done"><div class="title"><span><span class="pattern">Push</span><br><b>Bench Press</b></span><span class="pill green">3 Sets ✓</span></div></div>
-					<div class="slot open">
-						<div class="title"><span><span class="pattern">Pull · Unilateral</span><br><b>Single-Arm Row</b></span><span class="muted small">Skip</span></div>
-						<div class="seg" style="margin-top:8px"><div>Straight</div><div class="on">Ladder</div><div>Reverse</div></div>
-						<div class="ref" style="margin-top:8px"><b>Last time</b> (Wed 2 Dec): 2 × L10/R10 × 24 kg</div>
-						<div class="sets">
-							<span class="n">1</span><span>L10 / R10 × 24 kg</span><span class="muted">edit</span>
-							<span class="n">2</span><span>L10 / R10 × 24 kg</span><span class="muted">edit</span>
-						</div>
-						<div class="entry uni">
-							<div class="field">Left<div class="stepper"><i>−</i><b>10</b><i>+</i></div></div>
-							<div class="field">Right<div class="stepper"><i>−</i><b>10</b><i>+</i></div></div>
-							<div class="field">kg<div class="stepper"><i>−</i><b>24</b><i>+</i></div></div>
-							<div class="btn sm">Log</div>
-						</div>
-						<div class="tiny muted" style="margin-top:4px">Set 3 · pre-filled from Set 2</div>
-					</div>
-					<div class="slot"><div class="title"><span><span class="pattern">Hinge</span><br><b>Romanian Deadlift</b></span><span class="muted small">last: 3 × 8 × 70</span></div></div>
-					<div class="slot skipped"><div class="title"><span><span class="pattern">Squat</span><br><b>Goblet Squat</b></span><span class="pill">Skipped · undo</span></div></div>
-					<div class="slot"><div class="title"><span><span class="pattern">Lunge</span><br><b>Bulgarian Split Squat</b></span><span class="muted small">›</span></div></div>
-					<div class="slot"><div class="title"><span><span class="pattern">Carry</span><br><b>Farmer's Carry</b></span><span class="muted small">sec × kg</span></div></div>
-				</div>
-			</div></div>
-			<figcaption><b>Active Session · Normal</b><span class="tag planned">Planned</span> <span class="meta">#8 #11 #12 #15 · stories 26–36, 42–45</span></figcaption>
-		</figure>
-
-		<!-- Variants close-up -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Today</span><h3 style="font-size:17px;text-align:center">Session B · Normal</h3><span class="action">Finish</span></div>
-				<div class="body" style="gap:8px">
-					<div class="slot open">
-						<div class="title"><span><span class="pattern">Pull · Bodyweight</span><br><b>Pull-Up</b></span><span class="muted small">Skip</span></div>
-						<div class="seg" style="margin-top:8px"><div class="on">Straight</div><div>Ladder</div><div>Reverse</div></div>
-						<div class="sets"><span class="n">1</span><span>8 reps</span><span class="muted">edit</span></div>
-						<div class="entry" style="grid-template-columns:1fr auto">
-							<div class="field">Reps<div class="stepper"><i>−</i><b>8</b><i>+</i></div></div>
-							<div class="btn sm">Log</div>
-						</div>
-						<div class="tiny muted" style="margin-top:4px">Bodyweight: no load. Counts toward Volume only.</div>
-					</div>
-					<div class="slot open">
-						<div class="title"><span><span class="pattern">Carry · Unilateral</span><br><b>Suitcase Carry</b></span><span class="muted small">Skip</span></div>
-						<div class="ref" style="margin-top:8px">No earlier Session B · Normal to compare with.</div>
-						<div class="entry uni">
-							<div class="field">Left s<div class="stepper"><i>−</i><b>40</b><i>+</i></div></div>
-							<div class="field">Right s<div class="stepper"><i>−</i><b>40</b><i>+</i></div></div>
-							<div class="field">kg<div class="stepper"><i>−</i><b>28</b><i>+</i></div></div>
-							<div class="btn sm">Log</div>
-						</div>
-						<div class="tiny muted" style="margin-top:4px">Carry: time × load. Goes to Carry Volume and Carry Load-Time, never Tonnage.</div>
-					</div>
-					<div class="card stack">
-						<div class="between"><b class="small">Edit Set 1 · Pull-Up</b><span class="small" style="color:var(--danger)">Remove</span></div>
-						<div class="entry" style="grid-template-columns:1fr auto;margin:0">
-							<div class="field">Reps<div class="stepper"><i>−</i><b>7</b><i>+</i></div></div>
-							<div class="btn sm">Save</div>
+		<!-- ================= ACTIVE SESSION ================= -->
+		<section class="group">
+			<h2>2 · Logging the Active Session</h2>
+			<p>
+				Each Set is saved the moment you tap Log. The next Set is pre-filled from the previous one.
+				The "last time" box shows the latest finished Session with the same Template and Session
+				Type, or nothing if there isn't one.
+			</p>
+			<div class="row">
+				<!-- Normal -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Today</span>
+								<h3 style="font-size: 17px; text-align: center">Session A · Normal</h3>
+								<span class="action">Finish</span>
+							</div>
+							<div class="body" style="gap: 8px">
+								<div class="slot done">
+									<div class="title">
+										<span><span class="pattern">Push</span><br /><b>Bench Press</b></span
+										><span class="pill green">3 Sets ✓</span>
+									</div>
+								</div>
+								<div class="slot open">
+									<div class="title">
+										<span
+											><span class="pattern">Pull · Unilateral</span><br /><b
+												>Single-Arm Row</b
+											></span
+										><span class="muted small">Skip</span>
+									</div>
+									<div class="seg" style="margin-top: 8px">
+										<div>Straight</div>
+										<div class="on">Ladder</div>
+										<div>Reverse</div>
+									</div>
+									<div class="ref" style="margin-top: 8px">
+										<b>Last time</b> (Wed 2 Dec): 2 × L10/R10 × 24 kg
+									</div>
+									<div class="sets">
+										<span class="n">1</span><span>L10 / R10 × 24 kg</span
+										><span class="muted">edit</span> <span class="n">2</span
+										><span>L10 / R10 × 24 kg</span><span class="muted">edit</span>
+									</div>
+									<div class="entry uni">
+										<div class="field">
+											Left
+											<div class="stepper"><i>−</i><b>10</b><i>+</i></div>
+										</div>
+										<div class="field">
+											Right
+											<div class="stepper"><i>−</i><b>10</b><i>+</i></div>
+										</div>
+										<div class="field">
+											kg
+											<div class="stepper"><i>−</i><b>24</b><i>+</i></div>
+										</div>
+										<div class="btn sm">Log</div>
+									</div>
+									<div class="tiny muted" style="margin-top: 4px">
+										Set 3 · pre-filled from Set 2
+									</div>
+								</div>
+								<div class="slot">
+									<div class="title">
+										<span><span class="pattern">Hinge</span><br /><b>Romanian Deadlift</b></span
+										><span class="muted small">last: 3 × 8 × 70</span>
+									</div>
+								</div>
+								<div class="slot skipped">
+									<div class="title">
+										<span><span class="pattern">Squat</span><br /><b>Goblet Squat</b></span
+										><span class="pill">Skipped · undo</span>
+									</div>
+								</div>
+								<div class="slot">
+									<div class="title">
+										<span><span class="pattern">Lunge</span><br /><b>Bulgarian Split Squat</b></span
+										><span class="muted small">›</span>
+									</div>
+								</div>
+								<div class="slot">
+									<div class="title">
+										<span><span class="pattern">Carry</span><br /><b>Farmer's Carry</b></span
+										><span class="muted small">sec × kg</span>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>
-				</div>
-			</div></div>
-			<figcaption><b>Set variants: Bodyweight, Carry, editing</b><span class="tag planned">Planned</span> <span class="meta">#11 #12 #15 · stories 30–32, 36, 43</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>Active Session · Normal</b><span class="tag planned">Planned</span>
+						<span class="meta">#8 #11 #12 #15 · stories 26–36, 42–45</span>
+					</figcaption>
+				</figure>
 
-		<!-- EMOM -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Today</span><h3 style="font-size:17px;text-align:center">Session A · EMOM</h3><span class="action">Finish</span></div>
-				<div class="body">
-					<div class="card stack" style="text-align:center">
-						<div class="muted small">Minute 8 · Round 2</div>
-						<div class="big-timer">0:37</div>
-						<div class="pattern" style="font-size:11px;font-weight:700;color:var(--muted)">PULL · UNILATERAL</div>
-						<b style="font-size:18px">Single-Arm Row</b>
-						<div class="entry uni" style="text-align:left">
-							<div class="field">Left<div class="stepper"><i>−</i><b>8</b><i>+</i></div></div>
-							<div class="field">Right<div class="stepper"><i>−</i><b>8</b><i>+</i></div></div>
-							<div class="field">kg<div class="stepper"><i>−</i><b>24</b><i>+</i></div></div>
-							<div class="btn sm">Log</div>
+				<!-- Variants close-up -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Today</span>
+								<h3 style="font-size: 17px; text-align: center">Session B · Normal</h3>
+								<span class="action">Finish</span>
+							</div>
+							<div class="body" style="gap: 8px">
+								<div class="slot open">
+									<div class="title">
+										<span><span class="pattern">Pull · Bodyweight</span><br /><b>Pull-Up</b></span
+										><span class="muted small">Skip</span>
+									</div>
+									<div class="seg" style="margin-top: 8px">
+										<div class="on">Straight</div>
+										<div>Ladder</div>
+										<div>Reverse</div>
+									</div>
+									<div class="sets">
+										<span class="n">1</span><span>8 reps</span><span class="muted">edit</span>
+									</div>
+									<div class="entry" style="grid-template-columns: 1fr auto">
+										<div class="field">
+											Reps
+											<div class="stepper"><i>−</i><b>8</b><i>+</i></div>
+										</div>
+										<div class="btn sm">Log</div>
+									</div>
+									<div class="tiny muted" style="margin-top: 4px">
+										Bodyweight: no load. Counts toward Volume only.
+									</div>
+								</div>
+								<div class="slot open">
+									<div class="title">
+										<span
+											><span class="pattern">Carry · Unilateral</span><br /><b
+												>Suitcase Carry</b
+											></span
+										><span class="muted small">Skip</span>
+									</div>
+									<div class="ref" style="margin-top: 8px">
+										No earlier Session B · Normal to compare with.
+									</div>
+									<div class="entry uni">
+										<div class="field">
+											Left s
+											<div class="stepper"><i>−</i><b>40</b><i>+</i></div>
+										</div>
+										<div class="field">
+											Right s
+											<div class="stepper"><i>−</i><b>40</b><i>+</i></div>
+										</div>
+										<div class="field">
+											kg
+											<div class="stepper"><i>−</i><b>28</b><i>+</i></div>
+										</div>
+										<div class="btn sm">Log</div>
+									</div>
+									<div class="tiny muted" style="margin-top: 4px">
+										Carry: time × load. Goes to Carry Volume and Carry Load-Time, never Tonnage.
+									</div>
+								</div>
+								<div class="card stack">
+									<div class="between">
+										<b class="small">Edit Set 1 · Pull-Up</b
+										><span class="small" style="color: var(--danger)">Remove</span>
+									</div>
+									<div class="entry" style="grid-template-columns: 1fr auto; margin: 0">
+										<div class="field">
+											Reps
+											<div class="stepper"><i>−</i><b>7</b><i>+</i></div>
+										</div>
+										<div class="btn sm">Save</div>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>
-					<div class="card">
-						<h4>Rotation</h4>
-						<div class="list" style="border:1px solid var(--line)">
-							<div class="item"><span>Push · Bench Press</span><span class="pill green">2 Sets</span></div>
-							<div class="item" style="background:var(--accent-soft)"><span><b>Pull · Single-Arm Row</b></span><span class="pill blue">now</span></div>
-							<div class="item"><span>Hinge · Romanian Deadlift</span><span class="pill">1 Set</span></div>
-							<div class="item muted"><span><s>Squat · Goblet Squat</s></span><span class="pill">Skipped</span></div>
-							<div class="item"><span>Lunge · Bulgarian Split Squat</span><span class="pill">1 Set</span></div>
-							<div class="item"><span>Carry · Farmer's Carry</span><span class="pill">1 Set</span></div>
+					<figcaption>
+						<b>Set variants: Bodyweight, Carry, editing</b><span class="tag planned">Planned</span>
+						<span class="meta">#11 #12 #15 · stories 30–32, 36, 43</span>
+					</figcaption>
+				</figure>
+
+				<!-- EMOM -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Today</span>
+								<h3 style="font-size: 17px; text-align: center">Session A · EMOM</h3>
+								<span class="action">Finish</span>
+							</div>
+							<div class="body">
+								<div class="card stack" style="text-align: center">
+									<div class="muted small">Minute 8 · Round 2</div>
+									<div class="big-timer">0:37</div>
+									<div
+										class="pattern"
+										style="font-size: 11px; font-weight: 700; color: var(--muted)"
+									>
+										PULL · UNILATERAL
+									</div>
+									<b style="font-size: 18px">Single-Arm Row</b>
+									<div class="entry uni" style="text-align: left">
+										<div class="field">
+											Left
+											<div class="stepper"><i>−</i><b>8</b><i>+</i></div>
+										</div>
+										<div class="field">
+											Right
+											<div class="stepper"><i>−</i><b>8</b><i>+</i></div>
+										</div>
+										<div class="field">
+											kg
+											<div class="stepper"><i>−</i><b>24</b><i>+</i></div>
+										</div>
+										<div class="btn sm">Log</div>
+									</div>
+								</div>
+								<div class="card">
+									<h4>Rotation</h4>
+									<div class="list" style="border: 1px solid var(--line)">
+										<div class="item">
+											<span>Push · Bench Press</span><span class="pill green">2 Sets</span>
+										</div>
+										<div class="item" style="background: var(--accent-soft)">
+											<span><b>Pull · Single-Arm Row</b></span
+											><span class="pill blue">now</span>
+										</div>
+										<div class="item">
+											<span>Hinge · Romanian Deadlift</span><span class="pill">1 Set</span>
+										</div>
+										<div class="item muted">
+											<span><s>Squat · Goblet Squat</s></span
+											><span class="pill">Skipped</span>
+										</div>
+										<div class="item">
+											<span>Lunge · Bulgarian Split Squat</span><span class="pill">1 Set</span>
+										</div>
+										<div class="item">
+											<span>Carry · Farmer's Carry</span><span class="pill">1 Set</span>
+										</div>
+									</div>
+									<div class="tiny muted" style="margin-top: 6px">
+										Each minute is one Set. Skipped Slots drop out of the rotation.
+									</div>
+								</div>
+							</div>
 						</div>
-						<div class="tiny muted" style="margin-top:6px">Each minute is one Set. Skipped Slots drop out of the rotation.</div>
 					</div>
-				</div>
-			</div></div>
-			<figcaption><b>Active Session · EMOM</b><span class="tag planned">Planned</span> <span class="meta">#16 · stories 37, 39, 41</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>Active Session · EMOM</b><span class="tag planned">Planned</span>
+						<span class="meta">#16 · stories 37, 39, 41</span>
+					</figcaption>
+				</figure>
 
-		<!-- AMRAP -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Today</span><h3 style="font-size:17px;text-align:center">Session B · AMRAP</h3><span class="action">Finish</span></div>
-				<div class="body">
-					<div class="card between">
-						<div class="field">Time cap<div class="input">20 min</div></div>
-						<div class="field" style="text-align:right">Elapsed<div style="font-size:24px;font-weight:700;color:var(--ink)">14:12</div></div>
-					</div>
-					<div class="card">
-						<h4>Each Round</h4>
-						<div class="list" style="border:1px solid var(--line)">
-							<div class="item small"><span>Push-Up</span><span>10 reps</span></div>
-							<div class="item small"><span>Pull-Up</span><span>5 reps</span></div>
-							<div class="item small"><span>Kettlebell Swing</span><span>15 × 24 kg</span></div>
-							<div class="item small"><span>Front Squat</span><span>8 × 50 kg</span></div>
-							<div class="item small"><span>Reverse Lunge</span><span>L6/R6 × 16 kg</span></div>
-							<div class="item small muted"><span><s>Suitcase Carry</s></span><span class="pill">Skipped</span></div>
+				<!-- AMRAP -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Today</span>
+								<h3 style="font-size: 17px; text-align: center">Session B · AMRAP</h3>
+								<span class="action">Finish</span>
+							</div>
+							<div class="body">
+								<div class="card between">
+									<div class="field">
+										Time cap
+										<div class="input">20 min</div>
+									</div>
+									<div class="field" style="text-align: right">
+										Elapsed
+										<div style="font-size: 24px; font-weight: 700; color: var(--ink)">14:12</div>
+									</div>
+								</div>
+								<div class="card">
+									<h4>Each Round</h4>
+									<div class="list" style="border: 1px solid var(--line)">
+										<div class="item small"><span>Push-Up</span><span>10 reps</span></div>
+										<div class="item small"><span>Pull-Up</span><span>5 reps</span></div>
+										<div class="item small">
+											<span>Kettlebell Swing</span><span>15 × 24 kg</span>
+										</div>
+										<div class="item small"><span>Front Squat</span><span>8 × 50 kg</span></div>
+										<div class="item small">
+											<span>Reverse Lunge</span><span>L6/R6 × 16 kg</span>
+										</div>
+										<div class="item small muted">
+											<span><s>Suitcase Carry</s></span
+											><span class="pill">Skipped</span>
+										</div>
+									</div>
+								</div>
+								<div class="card stack">
+									<h4>Result</h4>
+									<div class="grid2">
+										<div class="field">
+											Completed Rounds
+											<div class="stepper"><i>−</i><b>4</b><i>+</i></div>
+										</div>
+										<div class="field">
+											Partial reps
+											<div class="stepper"><i>−</i><b>18</b><i>+</i></div>
+										</div>
+									</div>
+									<div class="tiny muted">
+										Partial: Push-Up 10, Pull-Up 5, Swing 3 into Round 5.
+									</div>
+									<div class="btn sm">Save result</div>
+								</div>
+							</div>
 						</div>
 					</div>
-					<div class="card stack">
-						<h4>Result</h4>
-						<div class="grid2">
-							<div class="field">Completed Rounds<div class="stepper"><i>−</i><b>4</b><i>+</i></div></div>
-							<div class="field">Partial reps<div class="stepper"><i>−</i><b>18</b><i>+</i></div></div>
+					<figcaption>
+						<b>Active Session · AMRAP</b><span class="tag planned">Planned</span>
+						<span class="meta">#17 · stories 38–41</span>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<!-- ================= FINISH & HISTORY ================= -->
+		<section class="group">
+			<h2>3 · Finishing, history and Session detail</h2>
+			<p>
+				Totals are calculated from the Sets, never stored. Carry measures are always shown
+				separately from rep-based ones. A finished Session can be edited but not discarded.
+			</p>
+			<div class="row">
+				<!-- Finish -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Session</span>
+								<h3 style="font-size: 17px; text-align: center">Finish Session</h3>
+								<span style="width: 40px"></span>
+							</div>
+							<div class="body">
+								<div class="card">
+									<b>Session A · Normal</b> <span class="pill blue">Progression Week</span>
+									<div class="muted small">Sat 12 Dec · 5 of 6 Slots · 1 Skipped</div>
+								</div>
+								<div class="grid2">
+									<div class="stat">
+										<div class="v">186</div>
+										<div class="l">Volume · reps</div>
+									</div>
+									<div class="stat">
+										<div class="v">6,168</div>
+										<div class="l">Tonnage · kg</div>
+									</div>
+									<div class="stat">
+										<div class="v">180</div>
+										<div class="l">Carry Volume · s</div>
+									</div>
+									<div class="stat">
+										<div class="v">8,640</div>
+										<div class="l">Carry Load-Time · kg·s</div>
+									</div>
+								</div>
+								<div class="field">
+									Note (optional)
+									<div class="note">Slept badly, grip gave out on the last carry.</div>
+								</div>
+								<div class="btn">Finish Session</div>
+								<div class="btn danger">Discard Session</div>
+								<div class="tiny muted" style="text-align: center">
+									Discarding deletes this Session and every Set in it. Once finished, a Session
+									can't be discarded.
+								</div>
+							</div>
 						</div>
-						<div class="tiny muted">Partial: Push-Up 10, Pull-Up 5, Swing 3 into Round 5.</div>
-						<div class="btn sm">Save result</div>
 					</div>
-				</div>
-			</div></div>
-			<figcaption><b>Active Session · AMRAP</b><span class="tag planned">Planned</span> <span class="meta">#17 · stories 38–41</span></figcaption>
-		</figure>
-	</div>
-</section>
+					<figcaption>
+						<b>Finish Session</b><span class="tag planned">Planned</span>
+						<span class="meta">#12 #13 · stories 46–48, 50–53</span>
+					</figcaption>
+				</figure>
 
-<!-- ================= FINISH & HISTORY ================= -->
-<section class="group">
-	<h2>3 · Finishing, history and Session detail</h2>
-	<p>Totals are calculated from the Sets, never stored. Carry measures are always shown separately from rep-based ones. A finished Session can be edited but not discarded.</p>
-	<div class="row">
-
-		<!-- Finish -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Session</span><h3 style="font-size:17px;text-align:center">Finish Session</h3><span style="width:40px"></span></div>
-				<div class="body">
-					<div class="card">
-						<b>Session A · Normal</b> <span class="pill blue">Progression Week</span>
-						<div class="muted small">Sat 12 Dec · 5 of 6 Slots · 1 Skipped</div>
-					</div>
-					<div class="grid2">
-						<div class="stat"><div class="v">186</div><div class="l">Volume · reps</div></div>
-						<div class="stat"><div class="v">6,168</div><div class="l">Tonnage · kg</div></div>
-						<div class="stat"><div class="v">180</div><div class="l">Carry Volume · s</div></div>
-						<div class="stat"><div class="v">8,640</div><div class="l">Carry Load-Time · kg·s</div></div>
-					</div>
-					<div class="field">Note (optional)
-						<div class="note">Slept badly, grip gave out on the last carry.</div>
-					</div>
-					<div class="btn">Finish Session</div>
-					<div class="btn danger">Discard Session</div>
-					<div class="tiny muted" style="text-align:center">Discarding deletes this Session and every Set in it. Once finished, a Session can't be discarded.</div>
-				</div>
-			</div></div>
-			<figcaption><b>Finish Session</b><span class="tag planned">Planned</span> <span class="meta">#12 #13 · stories 46–48, 50–53</span></figcaption>
-		</figure>
-
-		<!-- History -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>History</h3></div>
-				<div class="body">
-					<div class="list">
-						<div class="head">Cycle 2 · Wave 1 · Week 2 · Progression</div>
-						<div class="item"><div><b>Session A</b> <span class="pill">Normal</span><div class="muted small">Sat 12 Dec · 186 reps · 6,168 kg</div></div><span class="chev"></span></div>
-						<div class="item"><div><b>Session B</b> <span class="pill amber">AMRAP</span><div class="muted small">Wed 9 Dec · 4 Rounds + 18 · 3,540 kg</div></div><span class="chev"></span></div>
-						<div class="head">Cycle 2 · Wave 1 · Week 1 · Baseline</div>
-						<div class="item"><div><b>Session A</b> <span class="pill">Normal</span><div class="muted small">Fri 4 Dec · 168 reps · 5,420 kg</div></div><span class="chev"></span></div>
-						<div class="item"><div><b>Session B</b> <span class="pill">Normal</span><div class="muted small">Wed 2 Dec · 152 reps · 2,880 kg</div></div><span class="chev"></span></div>
-						<div class="item"><div><b>Session A</b> <span class="pill blue">EMOM</span><div class="muted small">Mon 30 Nov · 132 reps · 4,010 kg</div></div><span class="chev"></span></div>
-						<div class="head">Cycle 1 · Wave 3 · Week 4 · Deload</div>
-						<div class="item"><div><b>Session B</b> <span class="pill">Normal</span><div class="muted small">Thu 26 Nov · 80 reps · 1,450 kg</div></div><span class="chev"></span></div>
-					</div>
-				</div>
-				<div class="tabs"><div>Today</div><div class="on">History</div><div>Exercises</div><div>Cycle</div></div>
-			</div></div>
-			<figcaption><b>History</b><span class="tag planned">Planned</span> <span class="meta">#14 · story 54</span></figcaption>
-		</figure>
-
-		<!-- Session detail -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ History</span><h3 style="font-size:17px;text-align:center">Sat 12 Dec</h3><span class="action">Edit</span></div>
-				<div class="body" style="gap:8px">
-					<div class="card">
-						<b>Session A · Normal</b> <span class="pill blue">Progression Week</span>
-						<div class="small muted">Cycle 2 · Wave 1 · Week 2</div>
-						<div class="small" style="margin-top:6px">186 reps · 6,168 kg · 180 s · 8,640 kg·s</div>
-					</div>
-					<div class="slot"><div class="pattern">Push · Straight</div><b>Bench Press</b>
-						<div class="sets"><span class="n">1</span><span>8 × 60 kg</span><span></span><span class="n">2</span><span>8 × 60 kg</span><span></span><span class="n">3</span><span>8 × 60 kg</span><span></span></div></div>
-					<div class="slot"><div class="pattern">Pull · Ladder</div><b>Single-Arm Row</b>
-						<div class="sets"><span class="n">1</span><span>L10 / R10 × 24 kg</span><span></span><span class="n">2–3</span><span>L10 / R10 × 24 kg</span><span></span></div></div>
-					<div class="slot"><div class="pattern">Hinge · Straight</div><b>Romanian Deadlift</b>
-						<div class="sets"><span class="n">1–3</span><span>8 × 70 kg</span><span></span></div></div>
-					<div class="slot skipped"><div class="pattern">Squat</div><b>Goblet Squat</b> <span class="pill">Skipped</span></div>
-					<div class="slot"><div class="pattern">Carry</div><b>Farmer's Carry</b>
-						<div class="sets"><span class="n">1–3</span><span>60 s × 48 kg</span><span></span></div></div>
-					<div class="card small"><b>Note</b><div class="muted">Slept badly, grip gave out on the last carry.</div></div>
-				</div>
-			</div></div>
-			<figcaption><b>Session detail</b><span class="tag planned">Planned</span> <span class="meta">#14 · stories 49, 55</span></figcaption>
-		</figure>
-	</div>
-</section>
-
-<!-- ================= EXERCISES ================= -->
-<section class="group">
-	<h2>4 · Exercises</h2>
-	<p>The first slice (create + list) is built on this branch, as a plain form. The planned version groups by Movement Pattern and adds flags, rename, retire, and locking once an Exercise has been logged.</p>
-	<div class="row">
-
-		<!-- Built today -->
-		<figure class="screen">
-			<div class="phone"><div class="display" style="background:#fff">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="body" style="padding:0 16px;font-family:system-ui">
-					<h1 style="font-size:28px;margin:6px 0 10px">Exercises</h1>
-					<div class="stack" style="gap:10px">
-						<div class="field" style="color:var(--ink);font-size:14px">Name<div class="input" style="border-radius:4px;border-color:#888">Goblet Squat</div></div>
-						<div class="field" style="color:var(--ink);font-size:14px">Movement Pattern<div class="input" style="border-radius:4px;border-color:#888">Squat ▾</div></div>
-						<div class="input" style="text-align:center;border-radius:4px;background:#efefef;border-color:#888">Add Exercise</div>
-					</div>
-					<ul style="padding-left:20px;line-height:1.7;font-size:15px">
-						<li>Bench Press <small class="muted">Push</small></li>
-						<li>Single-Arm Row <small class="muted">Pull</small></li>
-						<li>Romanian Deadlift <small class="muted">Hinge</small></li>
-						<li>Bulgarian Split Squat <small class="muted">Lunge</small></li>
-						<li>Farmer's Carry <small class="muted">Carry</small></li>
-					</ul>
-				</div>
-			</div></div>
-			<figcaption><b>Exercises (current build)</b><span class="tag built">Built</span> <span class="meta">#4 · <code>src/routes/+page.svelte</code></span></figcaption>
-		</figure>
-
-		<!-- Planned list -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>Exercises</h3><span class="action">+ Add</span></div>
-				<div class="body">
-					<div class="list">
-						<div class="head">Push</div>
-						<div class="item"><span>Bench Press</span><span class="chev"></span></div>
-						<div class="item"><span>Push-Up <span class="pill">BW</span></span><span class="chev"></span></div>
-						<div class="head">Pull</div>
-						<div class="item"><span>Single-Arm Row <span class="pill">1-side</span></span><span class="chev"></span></div>
-						<div class="item"><span>Pull-Up <span class="pill">BW</span></span><span class="chev"></span></div>
-						<div class="head">Hinge</div>
-						<div class="item"><span>Romanian Deadlift</span><span class="chev"></span></div>
-						<div class="item"><span>Kettlebell Swing</span><span class="chev"></span></div>
-						<div class="head">Squat</div>
-						<div class="item"><span>Goblet Squat</span><span class="chev"></span></div>
-						<div class="item"><span>Front Squat</span><span class="chev"></span></div>
-						<div class="head">Lunge · Carry</div>
-						<div class="item"><span>Bulgarian Split Squat <span class="pill">1-side</span></span><span class="chev"></span></div>
-						<div class="item"><span>Farmer's Carry</span><span class="chev"></span></div>
-					</div>
-					<div class="muted small" style="text-align:center">Show 2 Retired Exercises</div>
-				</div>
-				<div class="tabs"><div>Today</div><div>History</div><div class="on">Exercises</div><div>Cycle</div></div>
-			</div></div>
-			<figcaption><b>Exercises, grouped</b><span class="tag planned">Planned</span> <span class="meta">#6 · stories 4, 8, 9</span></figcaption>
-		</figure>
-
-		<!-- Editor -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Exercises</span><h3 style="font-size:17px;text-align:center">Edit Exercise</h3><span class="action">Save</span></div>
-				<div class="body">
-					<div class="card stack" style="gap:10px">
-						<div class="field">Name<div class="input focus">Single-Arm Dumbbell Row</div></div>
-						<div class="field">Movement Pattern <span>🔒</span><div class="input locked">Pull</div></div>
-						<div class="check"><span class="box"></span><span class="muted">Bodyweight Exercise 🔒</span></div>
-						<div class="check"><span class="box on"></span><span>Unilateral Exercise</span></div>
-						<div class="ref">Logged in 6 Sessions. Movement Pattern and Bodyweight are locked so past totals don't change. You can still rename it.</div>
-					</div>
-					<div class="card stack">
-						<h4>Retire</h4>
-						<div class="small muted">Hides it from new Session Templates. It stays in your history. Exercises can't be deleted.</div>
-						<div class="btn danger sm">Retire Exercise</div>
-					</div>
-				</div>
-			</div></div>
-			<figcaption><b>Exercise editor</b><span class="tag planned">Planned</span> <span class="meta">#6 #11 · stories 1–3, 5–8, 10</span></figcaption>
-		</figure>
-	</div>
-</section>
-
-<!-- ================= CYCLE ================= -->
-<section class="group">
-	<h2>5 · Cycle, Session Templates and backup</h2>
-	<p>A Cycle's Templates are locked once it starts. A new Cycle starts from copies of the previous one's Templates, which you can edit before starting it.</p>
-	<div class="row">
-
-		<!-- Cycle overview -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><h3>Cycle 2</h3><span class="action">⚙︎</span></div>
-				<div class="body">
-					<div class="card">
-						<div class="between"><h4>Started Mon 30 Nov</h4><span class="pill">🔒 Locked</span></div>
-						<div class="weeks" style="margin-top:8px">
-							<div class="muted">Wave 1</div><div class="w past">Base</div><div class="w now">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
-							<div class="muted">Wave 2</div><div class="w">Base</div><div class="w">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
-							<div class="muted">Wave 3</div><div class="w">Base</div><div class="w">Prog</div><div class="w">Prog</div><div class="w">Deload</div>
+				<!-- History -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar"><h3>History</h3></div>
+							<div class="body">
+								<div class="list">
+									<div class="head">Cycle 2 · Wave 1 · Week 2 · Progression</div>
+									<div class="item">
+										<div>
+											<b>Session A</b> <span class="pill">Normal</span>
+											<div class="muted small">Sat 12 Dec · 186 reps · 6,168 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<b>Session B</b> <span class="pill amber">AMRAP</span>
+											<div class="muted small">Wed 9 Dec · 4 Rounds + 18 · 3,540 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="head">Cycle 2 · Wave 1 · Week 1 · Baseline</div>
+									<div class="item">
+										<div>
+											<b>Session A</b> <span class="pill">Normal</span>
+											<div class="muted small">Fri 4 Dec · 168 reps · 5,420 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<b>Session B</b> <span class="pill">Normal</span>
+											<div class="muted small">Wed 2 Dec · 152 reps · 2,880 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<b>Session A</b> <span class="pill blue">EMOM</span>
+											<div class="muted small">Mon 30 Nov · 132 reps · 4,010 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="head">Cycle 1 · Wave 3 · Week 4 · Deload</div>
+									<div class="item">
+										<div>
+											<b>Session B</b> <span class="pill">Normal</span>
+											<div class="muted small">Thu 26 Nov · 80 reps · 1,450 kg</div>
+										</div>
+										<span class="chev"></span>
+									</div>
+								</div>
+							</div>
+							<div class="tabs">
+								<div>Today</div>
+								<div class="on">History</div>
+								<div>Exercises</div>
+								<div>Cycle</div>
+							</div>
 						</div>
-						<div class="tiny muted" style="margin-top:6px">Ends Sun 21 Feb</div>
 					</div>
-					<div class="list">
-						<div class="head">Session Templates · rotation order</div>
-						<div class="item"><div><b>1 · Session A</b><div class="muted small">Bench Press · Single-Arm Row · Romanian Deadlift · Goblet Squat · Bulgarian Split Squat · Farmer's Carry</div></div></div>
-						<div class="item"><div><b>2 · Session B</b><div class="muted small">Push-Up · Pull-Up · Kettlebell Swing · Front Squat · Reverse Lunge · Suitcase Carry</div></div></div>
-					</div>
-					<div class="btn ghost">Plan next Cycle</div>
-				</div>
-				<div class="tabs"><div>Today</div><div>History</div><div>Exercises</div><div class="on">Cycle</div></div>
-			</div></div>
-			<figcaption><b>Cycle overview</b><span class="tag planned">Planned</span> <span class="meta">#7 #18 · stories 11, 14, 16</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>History</b><span class="tag planned">Planned</span>
+						<span class="meta">#14 · story 54</span>
+					</figcaption>
+				</figure>
 
-		<!-- Template editor -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Cycle 3</span><h3 style="font-size:17px;text-align:center">Session A</h3><span class="action">Done</span></div>
-				<div class="body">
-					<div class="ref">Copied from Cycle 2. Edit freely until you start Cycle 3.</div>
-					<div class="field">Template name<div class="input">Session A</div></div>
-					<div class="list">
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">PUSH</div>Incline Dumbbell Press</div><span class="chev"></span></div>
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">PULL</div>Single-Arm Row</div><span class="chev"></span></div>
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">HINGE</div>Romanian Deadlift</div><span class="chev"></span></div>
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">SQUAT</div>Goblet Squat</div><span class="chev"></span></div>
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">LUNGE</div>Bulgarian Split Squat</div><span class="chev"></span></div>
-						<div class="item"><div><div class="pattern" style="font-size:11px;color:var(--muted);font-weight:700">CARRY</div><span style="color:var(--danger)">Trap Bar Carry</span></div><span class="chev"></span></div>
+				<!-- Session detail -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ History</span>
+								<h3 style="font-size: 17px; text-align: center">Sat 12 Dec</h3>
+								<span class="action">Edit</span>
+							</div>
+							<div class="body" style="gap: 8px">
+								<div class="card">
+									<b>Session A · Normal</b> <span class="pill blue">Progression Week</span>
+									<div class="small muted">Cycle 2 · Wave 1 · Week 2</div>
+									<div class="small" style="margin-top: 6px">
+										186 reps · 6,168 kg · 180 s · 8,640 kg·s
+									</div>
+								</div>
+								<div class="slot">
+									<div class="pattern">Push · Straight</div>
+									<b>Bench Press</b>
+									<div class="sets">
+										<span class="n">1</span><span>8 × 60 kg</span><span></span
+										><span class="n">2</span><span>8 × 60 kg</span><span></span
+										><span class="n">3</span><span>8 × 60 kg</span><span></span>
+									</div>
+								</div>
+								<div class="slot">
+									<div class="pattern">Pull · Ladder</div>
+									<b>Single-Arm Row</b>
+									<div class="sets">
+										<span class="n">1</span><span>L10 / R10 × 24 kg</span><span></span
+										><span class="n">2–3</span><span>L10 / R10 × 24 kg</span><span></span>
+									</div>
+								</div>
+								<div class="slot">
+									<div class="pattern">Hinge · Straight</div>
+									<b>Romanian Deadlift</b>
+									<div class="sets">
+										<span class="n">1–3</span><span>8 × 70 kg</span><span></span>
+									</div>
+								</div>
+								<div class="slot skipped">
+									<div class="pattern">Squat</div>
+									<b>Goblet Squat</b> <span class="pill">Skipped</span>
+								</div>
+								<div class="slot">
+									<div class="pattern">Carry</div>
+									<b>Farmer's Carry</b>
+									<div class="sets">
+										<span class="n">1–3</span><span>60 s × 48 kg</span><span></span>
+									</div>
+								</div>
+								<div class="card small">
+									<b>Note</b>
+									<div class="muted">Slept badly, grip gave out on the last carry.</div>
+								</div>
+							</div>
+						</div>
 					</div>
-					<div class="alert">Trap Bar Carry is retired. Pick another Carry Exercise.</div>
-					<div class="tiny muted">The picker only shows Exercises for that Slot's Movement Pattern, and never Retired ones.</div>
-				</div>
-			</div></div>
-			<figcaption><b>New Cycle · Template editor</b><span class="tag planned">Planned</span> <span class="meta">#7 #18 · stories 12, 13, 15</span></figcaption>
-		</figure>
+					<figcaption>
+						<b>Session detail</b><span class="tag planned">Planned</span>
+						<span class="meta">#14 · stories 49, 55</span>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
 
-		<!-- Backup -->
-		<figure class="screen">
-			<div class="phone"><div class="display">
-				<div class="status"><span>9:41</span><span class="notch"></span><span>●●● 100%</span></div>
-				<div class="appbar"><span class="back">‹ Cycle</span><h3 style="font-size:17px;text-align:center">Settings</h3><span style="width:40px"></span></div>
-				<div class="body">
-					<div class="card stack">
-						<h4>Backup</h4>
-						<div class="small muted">Your data lives only on this phone. Download a backup now and then.</div>
-						<div class="btn">Download backup (.json)</div>
-						<div class="tiny muted">Last backup: Sun 6 Dec</div>
+		<!-- ================= EXERCISES ================= -->
+		<section class="group">
+			<h2>4 · Exercises</h2>
+			<p>
+				The first slice (create + list) is built on this branch, as a plain form. The planned
+				version groups by Movement Pattern and adds flags, rename, retire, and locking once an
+				Exercise has been logged.
+			</p>
+			<div class="row">
+				<!-- Built today -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display" style="background: #fff">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="body" style="padding: 0 16px; font-family: system-ui">
+								<h1 style="font-size: 28px; margin: 6px 0 10px">Exercises</h1>
+								<div class="stack" style="gap: 10px">
+									<div class="field" style="color: var(--ink); font-size: 14px">
+										Name
+										<div class="input" style="border-radius: 4px; border-color: #888">
+											Goblet Squat
+										</div>
+									</div>
+									<div class="field" style="color: var(--ink); font-size: 14px">
+										Movement Pattern
+										<div class="input" style="border-radius: 4px; border-color: #888">Squat ▾</div>
+									</div>
+									<div
+										class="input"
+										style="
+											text-align: center;
+											border-radius: 4px;
+											background: #efefef;
+											border-color: #888;
+										"
+									>
+										Add Exercise
+									</div>
+								</div>
+								<ul style="padding-left: 20px; line-height: 1.7; font-size: 15px">
+									<li>Bench Press <small class="muted">Push</small></li>
+									<li>Single-Arm Row <small class="muted">Pull</small></li>
+									<li>Romanian Deadlift <small class="muted">Hinge</small></li>
+									<li>Bulgarian Split Squat <small class="muted">Lunge</small></li>
+									<li>Farmer's Carry <small class="muted">Carry</small></li>
+								</ul>
+							</div>
+						</div>
 					</div>
-					<div class="card stack">
-						<h4>Restore</h4>
-						<div class="small muted">Replaces all data on this phone with the backup file.</div>
-						<div class="btn ghost">Choose backup file…</div>
-					</div>
-					<div class="card stack" style="outline:2px solid var(--danger-soft)">
-						<b class="small">Replace everything with workout-logger-2026-12-06.json?</b>
-						<div class="small muted">214 Sessions · 31 Exercises · 2 Cycles. Your current data will be gone.</div>
-						<div class="grid2"><div class="btn ghost sm">Cancel</div><div class="btn sm" style="background:var(--danger)">Replace</div></div>
-					</div>
-					<div class="alert">This file isn't a valid Workout Logger backup. Nothing was changed.</div>
-					<div class="card small"><div class="between"><span>Install on Home Screen</span><span class="pill green">Works offline</span></div></div>
-				</div>
-			</div></div>
-			<figcaption><b>Settings · Backup</b><span class="tag planned">Planned</span> <span class="meta">#5 #19 · stories 56–60</span></figcaption>
-		</figure>
-	</div>
-</section>
+					<figcaption>
+						<b>Exercises (current build)</b><span class="tag built">Built</span>
+						<span class="meta">#4 · <code>src/routes/+page.svelte</code></span>
+					</figcaption>
+				</figure>
 
-</body>
+				<!-- Planned list -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<h3>Exercises</h3>
+								<span class="action">+ Add</span>
+							</div>
+							<div class="body">
+								<div class="list">
+									<div class="head">Push</div>
+									<div class="item"><span>Bench Press</span><span class="chev"></span></div>
+									<div class="item">
+										<span>Push-Up <span class="pill">BW</span></span
+										><span class="chev"></span>
+									</div>
+									<div class="head">Pull</div>
+									<div class="item">
+										<span>Single-Arm Row <span class="pill">1-side</span></span
+										><span class="chev"></span>
+									</div>
+									<div class="item">
+										<span>Pull-Up <span class="pill">BW</span></span
+										><span class="chev"></span>
+									</div>
+									<div class="head">Hinge</div>
+									<div class="item"><span>Romanian Deadlift</span><span class="chev"></span></div>
+									<div class="item"><span>Kettlebell Swing</span><span class="chev"></span></div>
+									<div class="head">Squat</div>
+									<div class="item"><span>Goblet Squat</span><span class="chev"></span></div>
+									<div class="item"><span>Front Squat</span><span class="chev"></span></div>
+									<div class="head">Lunge · Carry</div>
+									<div class="item">
+										<span>Bulgarian Split Squat <span class="pill">1-side</span></span
+										><span class="chev"></span>
+									</div>
+									<div class="item"><span>Farmer's Carry</span><span class="chev"></span></div>
+								</div>
+								<div class="muted small" style="text-align: center">Show 2 Retired Exercises</div>
+							</div>
+							<div class="tabs">
+								<div>Today</div>
+								<div>History</div>
+								<div class="on">Exercises</div>
+								<div>Cycle</div>
+							</div>
+						</div>
+					</div>
+					<figcaption>
+						<b>Exercises, grouped</b><span class="tag planned">Planned</span>
+						<span class="meta">#6 · stories 4, 8, 9</span>
+					</figcaption>
+				</figure>
+
+				<!-- Editor -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Exercises</span>
+								<h3 style="font-size: 17px; text-align: center">Edit Exercise</h3>
+								<span class="action">Save</span>
+							</div>
+							<div class="body">
+								<div class="card stack" style="gap: 10px">
+									<div class="field">
+										Name
+										<div class="input focus">Single-Arm Dumbbell Row</div>
+									</div>
+									<div class="field">
+										Movement Pattern <span>🔒</span>
+										<div class="input locked">Pull</div>
+									</div>
+									<div class="check">
+										<span class="box"></span><span class="muted">Bodyweight Exercise 🔒</span>
+									</div>
+									<div class="check">
+										<span class="box on"></span><span>Unilateral Exercise</span>
+									</div>
+									<div class="ref">
+										Logged in 6 Sessions. Movement Pattern and Bodyweight are locked so past totals
+										don't change. You can still rename it.
+									</div>
+								</div>
+								<div class="card stack">
+									<h4>Retire</h4>
+									<div class="small muted">
+										Hides it from new Session Templates. It stays in your history. Exercises can't
+										be deleted.
+									</div>
+									<div class="btn danger sm">Retire Exercise</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<figcaption>
+						<b>Exercise editor</b><span class="tag planned">Planned</span>
+						<span class="meta">#6 #11 · stories 1–3, 5–8, 10</span>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<!-- ================= CYCLE ================= -->
+		<section class="group">
+			<h2>5 · Cycle, Session Templates and backup</h2>
+			<p>
+				A Cycle's Templates are locked once it starts. A new Cycle starts from copies of the
+				previous one's Templates, which you can edit before starting it.
+			</p>
+			<div class="row">
+				<!-- Cycle overview -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<h3>Cycle 2</h3>
+								<span class="action">⚙︎</span>
+							</div>
+							<div class="body">
+								<div class="card">
+									<div class="between">
+										<h4>Started Mon 30 Nov</h4>
+										<span class="pill">🔒 Locked</span>
+									</div>
+									<div class="weeks" style="margin-top: 8px">
+										<div class="muted">Wave 1</div>
+										<div class="w past">Base</div>
+										<div class="w now">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+										<div class="muted">Wave 2</div>
+										<div class="w">Base</div>
+										<div class="w">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+										<div class="muted">Wave 3</div>
+										<div class="w">Base</div>
+										<div class="w">Prog</div>
+										<div class="w">Prog</div>
+										<div class="w">Deload</div>
+									</div>
+									<div class="tiny muted" style="margin-top: 6px">Ends Sun 21 Feb</div>
+								</div>
+								<div class="list">
+									<div class="head">Session Templates · rotation order</div>
+									<div class="item">
+										<div>
+											<b>1 · Session A</b>
+											<div class="muted small">
+												Bench Press · Single-Arm Row · Romanian Deadlift · Goblet Squat · Bulgarian
+												Split Squat · Farmer's Carry
+											</div>
+										</div>
+									</div>
+									<div class="item">
+										<div>
+											<b>2 · Session B</b>
+											<div class="muted small">
+												Push-Up · Pull-Up · Kettlebell Swing · Front Squat · Reverse Lunge ·
+												Suitcase Carry
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="btn ghost">Plan next Cycle</div>
+							</div>
+							<div class="tabs">
+								<div>Today</div>
+								<div>History</div>
+								<div>Exercises</div>
+								<div class="on">Cycle</div>
+							</div>
+						</div>
+					</div>
+					<figcaption>
+						<b>Cycle overview</b><span class="tag planned">Planned</span>
+						<span class="meta">#7 #18 · stories 11, 14, 16</span>
+					</figcaption>
+				</figure>
+
+				<!-- Template editor -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Cycle 3</span>
+								<h3 style="font-size: 17px; text-align: center">Session A</h3>
+								<span class="action">Done</span>
+							</div>
+							<div class="body">
+								<div class="ref">Copied from Cycle 2. Edit freely until you start Cycle 3.</div>
+								<div class="field">
+									Template name
+									<div class="input">Session A</div>
+								</div>
+								<div class="list">
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												PUSH
+											</div>
+											Incline Dumbbell Press
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												PULL
+											</div>
+											Single-Arm Row
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												HINGE
+											</div>
+											Romanian Deadlift
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												SQUAT
+											</div>
+											Goblet Squat
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												LUNGE
+											</div>
+											Bulgarian Split Squat
+										</div>
+										<span class="chev"></span>
+									</div>
+									<div class="item">
+										<div>
+											<div
+												class="pattern"
+												style="font-size: 11px; color: var(--muted); font-weight: 700"
+											>
+												CARRY
+											</div>
+											<span style="color: var(--danger)">Trap Bar Carry</span>
+										</div>
+										<span class="chev"></span>
+									</div>
+								</div>
+								<div class="alert">Trap Bar Carry is retired. Pick another Carry Exercise.</div>
+								<div class="tiny muted">
+									The picker only shows Exercises for that Slot's Movement Pattern, and never
+									Retired ones.
+								</div>
+							</div>
+						</div>
+					</div>
+					<figcaption>
+						<b>New Cycle · Template editor</b><span class="tag planned">Planned</span>
+						<span class="meta">#7 #18 · stories 12, 13, 15</span>
+					</figcaption>
+				</figure>
+
+				<!-- Backup -->
+				<figure class="screen">
+					<div class="phone">
+						<div class="display">
+							<div class="status">
+								<span>9:41</span><span class="notch"></span><span>●●● 100%</span>
+							</div>
+							<div class="appbar">
+								<span class="back">‹ Cycle</span>
+								<h3 style="font-size: 17px; text-align: center">Settings</h3>
+								<span style="width: 40px"></span>
+							</div>
+							<div class="body">
+								<div class="card stack">
+									<h4>Backup</h4>
+									<div class="small muted">
+										Your data lives only on this phone. Download a backup now and then.
+									</div>
+									<div class="btn">Download backup (.json)</div>
+									<div class="tiny muted">Last backup: Sun 6 Dec</div>
+								</div>
+								<div class="card stack">
+									<h4>Restore</h4>
+									<div class="small muted">
+										Replaces all data on this phone with the backup file.
+									</div>
+									<div class="btn ghost">Choose backup file…</div>
+								</div>
+								<div class="card stack" style="outline: 2px solid var(--danger-soft)">
+									<b class="small">Replace everything with workout-logger-2026-12-06.json?</b>
+									<div class="small muted">
+										214 Sessions · 31 Exercises · 2 Cycles. Your current data will be gone.
+									</div>
+									<div class="grid2">
+										<div class="btn ghost sm">Cancel</div>
+										<div class="btn sm" style="background: var(--danger)">Replace</div>
+									</div>
+								</div>
+								<div class="alert">
+									This file isn't a valid Workout Logger backup. Nothing was changed.
+								</div>
+								<div class="card small">
+									<div class="between">
+										<span>Install on Home Screen</span><span class="pill green">Works offline</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<figcaption>
+						<b>Settings · Backup</b><span class="tag planned">Planned</span>
+						<span class="meta">#5 #19 · stories 56–60</span>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
+	</body>
 </html>
