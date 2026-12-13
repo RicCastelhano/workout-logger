@@ -4,11 +4,36 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-This repository is a **Workout Logger**: a personal PWA for logging strength sessions live at the gym. It doubles as a learning project for the agentic software development flow. It has just been set up. It holds only a `README.md`, with no source code, tech stack, build tooling, or tests yet.
+This repository is a **Workout Logger**: a personal PWA for logging strength sessions live at the gym. It doubles as a learning project for the agentic software development flow. The spec is issue #2; domain terms are in `GLOSSARY.md`, decisions in `docs/adr/`.
 
-When code is added, update this file with:
-- Build, lint, and test commands, including how to run a single test
-- The high-level architecture, such as how data flows and where state and persistence live
+Stack: SvelteKit 3 as a static SPA (`adapter-static`, `ssr = false`), Svelte 5 runes, TypeScript, Vitest, and `@sqlite.org/sqlite-wasm` for storage. SvelteKit is configured in `vite.config.ts` (there is no `svelte.config.js`).
+
+## Commands
+
+- `npm run dev`: dev server
+- `npm run build`: static build into `build/`. Set `BASE_PATH=/workout-logger` to build for GitHub Pages
+- `npm run preview`: serve the build locally
+- `npm run check`: typecheck (`svelte-check`)
+- `npm run lint`: Prettier check + ESLint. `npm run format` fixes formatting
+- `npm test`: run all tests once. `npm run test:unit` runs Vitest in watch mode
+- One test file: `npx vitest run src/lib/logbook/exercises.test.ts`. One test by name: add `-t "rejects an invalid Movement Pattern"`
+
+## Architecture
+
+- **Logbook** (`src/lib/logbook/logbook.ts`): the deep core. Every domain rule is behind one interface of commands and queries, created by `openLogbook(database)`, which first runs the migrations. Methods are synchronous. Broken domain rules come back as a typed `Result` (`{ ok: false, error: LogbookError }`, see `errors.ts`), never as thrown strings. Unexpected failures still throw.
+- **Database adapter** (`src/lib/db/database.ts`): the small synchronous `Database` interface (`exec`, `all`, `transaction`) the Logbook depends on. `sqlite-wasm-database.ts` adapts a `@sqlite.org/sqlite-wasm` connection to it.
+- **Migrations** (`src/lib/db/migrations.ts`): an append-only list of SQL migrations. The schema version is stored in `PRAGMA user_version`. The app and the tests run the same migrations. Never edit a migration that has shipped. Add a new one.
+- **Database worker** (`src/lib/worker/`): per ADR-0001, all database access runs in a Web Worker. `logbook.worker.ts` opens SQLite in OPFS through the `opfs-sahpool` VFS and runs the Logbook there. `logbook-client.ts` gives the page an async proxy with the same methods (`LogbookClient`), over the messages defined in `protocol.ts`. A new Logbook method must also be added to the client's method list, and the typecheck fails until it is.
+- **Pages** (`src/routes/`): thin. They call the `LogbookClient`, render what comes back, and map `LogbookError` kinds to messages. No domain logic.
+- **Data flow**: page → `LogbookClient` → `postMessage` → worker → `Logbook` → SQLite (OPFS). Every command writes to the database right away. The UI keeps no unsaved state.
+
+Imports inside `src/lib` use the `#lib/...` alias with an explicit `.ts` extension (e.g. `#lib/db/database.ts`).
+
+## Testing
+
+- The one test seam is the Logbook's public interface, run against a real in-memory SQLite database (the same sqlite-wasm build, running in Node) with the app's migrations. Use `openTestLogbook()` / `openTestDatabase()` from `src/lib/logbook/test-logbook.ts`.
+- Set up state only through Logbook commands. Assert only on query results or typed errors. Don't mock the database. Don't test SQL or internal helpers directly. Name tests in domain language from `GLOSSARY.md`.
+- Svelte components and the worker/OPFS adapter aren't unit-tested. They're checked by hand, including on iOS Safari.
 
 ## Agent skills
 

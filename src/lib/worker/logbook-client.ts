@@ -1,0 +1,40 @@
+import type { Logbook } from '#lib/logbook/logbook.ts';
+import type { LogbookClient, LogbookResponse } from './protocol.ts';
+
+/** Starts the database worker and returns an async proxy to the Logbook running inside it. */
+export function connectLogbook(): LogbookClient {
+	const worker = new Worker(new URL('./logbook.worker.ts', import.meta.url), { type: 'module' });
+	const pending = new Map<
+		number,
+		{ resolve: (value: unknown) => void; reject: (e: Error) => void }
+	>();
+	let nextId = 1;
+
+	worker.onmessage = ({ data: response }: MessageEvent<LogbookResponse>) => {
+		const call = pending.get(response.id);
+		pending.delete(response.id);
+		if (response.ok) call?.resolve(response.value);
+		else call?.reject(new Error(response.message));
+	};
+	worker.onerror = (event) => {
+		const error = new Error(`Database worker failed: ${event.message}`);
+		for (const call of pending.values()) call.reject(error);
+		pending.clear();
+	};
+
+	const call =
+		(method: keyof Logbook) =>
+		(...args: unknown[]) =>
+			new Promise((resolve, reject) => {
+				const id = nextId++;
+				pending.set(id, { resolve, reject });
+				worker.postMessage({ id, method, args });
+			});
+
+	// Typed as a record of every Logbook method, so a method missing here fails the typecheck.
+	const client: Record<keyof Logbook, unknown> = {
+		createExercise: call('createExercise'),
+		listExercises: call('listExercises')
+	};
+	return client as LogbookClient;
+}
