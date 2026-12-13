@@ -26,7 +26,8 @@ Stack: SvelteKit 3 as a static SPA (`adapter-static`, `ssr = false`), Svelte 5 r
 - **Database adapter** (`src/lib/db/database.ts`): the small synchronous `Database` interface (`exec`, `all`, `transaction`) the Logbook depends on. `sqlite-wasm-database.ts` adapts a `@sqlite.org/sqlite-wasm` connection to it.
 - **Migrations** (`src/lib/db/migrations.ts`): an append-only list of SQL migrations. The schema version is stored in `PRAGMA user_version`. The app and the tests run the same migrations. Never edit a migration that has shipped. Add a new one.
 - **Database worker** (`src/lib/worker/`): per ADR-0001, all database access runs in a Web Worker. `logbook.worker.ts` opens SQLite in OPFS through the `opfs-sahpool` VFS and runs the Logbook there. `logbook-client.ts` gives the page an async proxy with the same methods (`LogbookClient`), over the messages defined in `protocol.ts`. A new Logbook method must also be added to the client's method list, and the typecheck fails until it is.
-- **Pages** (`src/routes/`): thin. They call the `LogbookClient`, render what comes back, and map `LogbookError` kinds to messages. No domain logic.
+- **Pages** (`src/routes/`): thin. They get the `LogbookClient` from `getLogbook()`, render what comes back, and map `LogbookError` kinds to messages (`#lib/logbook-error-messages.ts`). No domain logic. The OPFS pool allows one connection, so every page shares that one client.
+- **Routes** take parameters as query strings (`/exercise?id=N`), never `[param]` segments: the static build on GitHub Pages has no fallback page, so dynamic segments break on reload. A link with a query string can't satisfy `svelte/no-navigation-without-resolve`, so it carries an `eslint-disable-next-line` for that rule with the reason.
 - **Data flow**: page → `LogbookClient` → `postMessage` → worker → `Logbook` → SQLite (OPFS). Every command writes to the database right away. The UI keeps no unsaved state.
 
 Imports always carry an explicit `.ts` extension. Use the `#lib/...` alias across folders (e.g. `#lib/db/database.ts`) and plain relative paths within the same folder (e.g. `./errors.ts`).
@@ -34,7 +35,7 @@ Imports always carry an explicit `.ts` extension. Use the `#lib/...` alias acros
 ## Testing
 
 - The one test seam is the Logbook's public interface, run against a real in-memory SQLite database (the same sqlite-wasm build, running in Node) with the app's migrations. Use `openTestLogbook()` / `openTestDatabase()` from `src/lib/logbook/test-logbook.ts`.
-- Set up state only through Logbook commands. Assert only on query results or typed errors. Don't mock the database. Don't test SQL or internal helpers directly. Name tests in domain language from `GLOSSARY.md`.
+- Before writing tests, read the Tests section of `CODING_STANDARDS.md`.
 - Svelte components and the worker/OPFS adapter aren't unit-tested. They're checked by hand, including on iOS Safari.
 
 ## Agent skills

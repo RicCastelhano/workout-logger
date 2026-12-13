@@ -1,8 +1,11 @@
 import type { Logbook } from '#lib/logbook/logbook.ts';
 import type { LogbookClient, LogbookResponse } from './protocol.ts';
 
-/** Starts the database worker and returns an async proxy to the Logbook running inside it. */
-export function connectLogbook(): LogbookClient {
+/**
+ * Starts the database worker and returns an async proxy to the Logbook running inside it.
+ * Not exported: pages go through `getLogbook()`, so the app never opens a second connection.
+ */
+function connectLogbook(): LogbookClient {
 	const worker = new Worker(new URL('./logbook.worker.ts', import.meta.url), { type: 'module' });
 	const pending = new Map<
 		number,
