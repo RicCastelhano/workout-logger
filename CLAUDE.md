@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This repository is a **Workout Logger**: a personal PWA for logging strength sessions live at the gym. It doubles as a learning project for the agentic software development flow. The spec is issue #2; domain terms are in `GLOSSARY.md`, decisions in `docs/adr/`.
 
+For UI work, follow `docs/screens.html`: the screen map, with the navigation flow and a low-fidelity wireframe of every first-release screen. Each screen is marked Built or Planned and lists its issue and user stories. It shows layout and flow, not final visual design. When you build a Planned screen, change its tag to Built in the same change.
+
 Stack: SvelteKit 3 as a static SPA (`adapter-static`, `ssr = false`), Svelte 5 runes, TypeScript, Vitest, and `@sqlite.org/sqlite-wasm` for storage. SvelteKit is configured in `vite.config.ts` (there is no `svelte.config.js`).
 
 ## Commands
