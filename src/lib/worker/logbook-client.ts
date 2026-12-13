@@ -11,18 +11,18 @@ export function connectLogbook(): LogbookClient {
 	let nextId = 1;
 
 	worker.onmessage = ({ data: response }: MessageEvent<LogbookResponse>) => {
-		const call = pending.get(response.id);
+		const pendingCall = pending.get(response.id);
 		pending.delete(response.id);
-		if (response.ok) call?.resolve(response.value);
-		else call?.reject(new Error(response.message));
+		if (response.ok) pendingCall?.resolve(response.value);
+		else pendingCall?.reject(new Error(response.message));
 	};
 	worker.onerror = (event) => {
 		const error = new Error(`Database worker failed: ${event.message}`);
-		for (const call of pending.values()) call.reject(error);
+		for (const pendingCall of pending.values()) pendingCall.reject(error);
 		pending.clear();
 	};
 
-	const call =
+	const callMethod =
 		(method: keyof Logbook) =>
 		(...args: unknown[]) =>
 			new Promise((resolve, reject) => {
@@ -33,8 +33,8 @@ export function connectLogbook(): LogbookClient {
 
 	// Typed as a record of every Logbook method, so a method missing here fails the typecheck.
 	const client: Record<keyof Logbook, unknown> = {
-		createExercise: call('createExercise'),
-		listExercises: call('listExercises')
+		createExercise: callMethod('createExercise'),
+		listExercises: callMethod('listExercises')
 	};
 	return client as LogbookClient;
 }

@@ -15,6 +15,8 @@
 		InvalidMovementPattern: 'Choose a Movement Pattern.'
 	};
 
+	const describe = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 	onMount(() => {
 		logbook = connectLogbook();
 		void refresh();
@@ -24,7 +26,7 @@
 		try {
 			exercises = (await logbook?.listExercises()) ?? [];
 		} catch (e) {
-			error = `Couldn't load Exercises: ${(e as Error).message}`;
+			error = `Couldn't load Exercises: ${describe(e)}`;
 		}
 	}
 
@@ -41,7 +43,7 @@
 			name = '';
 			await refresh();
 		} catch (e) {
-			error = `Couldn't save the Exercise: ${(e as Error).message}`;
+			error = `Couldn't save the Exercise: ${describe(e)}`;
 		}
 	}
 </script>

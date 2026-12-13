@@ -1,8 +1,8 @@
 import type { Database } from '#lib/db/database.ts';
 import { migrate } from '#lib/db/migrations.ts';
-import { fail, ok, type Result } from './errors';
+import { fail, ok, type Result } from './errors.ts';
 
-export type { LogbookError, Result } from './errors';
+export type { LogbookError, Result } from './errors.ts';
 
 /** The six Movement Patterns, in the order a Session works through its Slots. */
 export const MOVEMENT_PATTERNS = ['Push', 'Pull', 'Hinge', 'Squat', 'Lunge', 'Carry'] as const;

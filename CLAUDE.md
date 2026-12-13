@@ -27,7 +27,7 @@ Stack: SvelteKit 3 as a static SPA (`adapter-static`, `ssr = false`), Svelte 5 r
 - **Pages** (`src/routes/`): thin. They call the `LogbookClient`, render what comes back, and map `LogbookError` kinds to messages. No domain logic.
 - **Data flow**: page → `LogbookClient` → `postMessage` → worker → `Logbook` → SQLite (OPFS). Every command writes to the database right away. The UI keeps no unsaved state.
 
-Imports inside `src/lib` use the `#lib/...` alias with an explicit `.ts` extension (e.g. `#lib/db/database.ts`).
+Imports always carry an explicit `.ts` extension. Use the `#lib/...` alias across folders (e.g. `#lib/db/database.ts`) and plain relative paths within the same folder (e.g. `./errors.ts`).
 
 ## Testing
 

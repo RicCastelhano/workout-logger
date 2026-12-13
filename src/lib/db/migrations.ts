@@ -1,4 +1,4 @@
-import type { Database } from './database';
+import type { Database } from './database.ts';
 
 /**
  * Versioned schema migrations, shared by the app and the tests.
