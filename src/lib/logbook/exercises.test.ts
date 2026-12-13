@@ -108,6 +108,40 @@ describe('Exercises', () => {
 		expect(activeExercises(reopened)).toMatchObject([{ name: 'Pull-up', movementPattern: 'Pull' }]);
 	});
 
+	describe('getting one Exercise', () => {
+		it('gets an Exercise by its id, even when it is retired', () => {
+			const logbook = openTestLogbook();
+			const created = logbook.createExercise({
+				name: 'Suitcase Carry',
+				movementPattern: 'Carry',
+				unilateral: true
+			});
+			if (!created.ok) throw new Error('setup failed');
+			logbook.retireExercise(created.value.id);
+
+			expect(logbook.getExercise(created.value.id)).toEqual({
+				ok: true,
+				value: {
+					id: created.value.id,
+					name: 'Suitcase Carry',
+					movementPattern: 'Carry',
+					unilateral: true,
+					bodyweight: false,
+					retired: true
+				}
+			});
+		});
+
+		it('rejects an Exercise that does not exist', () => {
+			const logbook = openTestLogbook();
+
+			expect(logbook.getExercise(7)).toEqual({
+				ok: false,
+				error: { kind: 'ExerciseNotFound', exerciseId: 7 }
+			});
+		});
+	});
+
 	describe('updating an Exercise', () => {
 		const createBenchPress = (logbook: Logbook) => {
 			const created = logbook.createExercise({ name: 'Bench Press', movementPattern: 'Push' });
@@ -127,22 +161,36 @@ describe('Exercises', () => {
 			]);
 		});
 
-		it('changes the Movement Pattern and flags of an Exercise', () => {
+		it('changes the Movement Pattern of an Exercise and flags it Unilateral and Bodyweight', () => {
 			const logbook = openTestLogbook();
 			const exercise = createBenchPress(logbook);
 
 			logbook.updateExercise({
 				...exercise,
-				name: 'Pull-Up',
+				name: 'Single-Arm Pull-Up',
 				movementPattern: 'Pull',
 				unilateral: true,
 				bodyweight: true
 			});
-			logbook.updateExercise({ ...exercise, name: 'Pull-Up', movementPattern: 'Pull' });
 
 			expect(activeExercises(logbook)).toMatchObject([
-				{ name: 'Pull-Up', movementPattern: 'Pull', unilateral: false, bodyweight: false }
+				{ name: 'Single-Arm Pull-Up', movementPattern: 'Pull', unilateral: true, bodyweight: true }
 			]);
+		});
+
+		it('clears the Unilateral and Bodyweight flags of an Exercise', () => {
+			const logbook = openTestLogbook();
+			const created = logbook.createExercise({
+				name: 'Single-Arm Push-Up',
+				movementPattern: 'Push',
+				unilateral: true,
+				bodyweight: true
+			});
+			if (!created.ok) throw new Error('setup failed');
+
+			logbook.updateExercise({ ...created.value, unilateral: false, bodyweight: false });
+
+			expect(activeExercises(logbook)).toMatchObject([{ unilateral: false, bodyweight: false }]);
 		});
 
 		it.each(['', '  '])('rejects a rename without a name (%j)', (name) => {
@@ -201,7 +249,8 @@ describe('Exercises', () => {
 			const logbook = openTestLogbook();
 			for (const name of ['trap Bar Carry', 'Farmer Carry', 'Suitcase Carry']) {
 				const created = logbook.createExercise({ name, movementPattern: 'Carry' });
-				if (created.ok) logbook.retireExercise(created.value.id);
+				if (!created.ok) throw new Error('setup failed');
+				logbook.retireExercise(created.value.id);
 			}
 
 			expect(logbook.listExercises().retired.map((exercise) => exercise.name)).toEqual([

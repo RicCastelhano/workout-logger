@@ -5,7 +5,12 @@
 	import { page } from '$app/state';
 	import { errorMessage } from '#lib/error-message.ts';
 	import { logbookErrorMessages } from '#lib/logbook-error-messages.ts';
-	import { MOVEMENT_PATTERNS, type Exercise, type Result } from '#lib/logbook/logbook.ts';
+	import {
+		MOVEMENT_PATTERNS,
+		type Exercise,
+		type ExerciseFields,
+		type Result
+	} from '#lib/logbook/logbook.ts';
 	import { getLogbook } from '#lib/worker/logbook-client.ts';
 
 	// No `id` in the URL means a new Exercise.
@@ -14,23 +19,24 @@
 
 	let exercise: Exercise | undefined = $state();
 	let loading = $state(exerciseId !== undefined);
-	let name = $state('');
-	let movementPattern = $state<string>(MOVEMENT_PATTERNS[0]);
-	let unilateral = $state(false);
-	let bodyweight = $state(false);
+	let fields: ExerciseFields = $state({
+		name: '',
+		movementPattern: MOVEMENT_PATTERNS[0],
+		unilateral: false,
+		bodyweight: false
+	});
 	let error = $state('');
 
 	onMount(async () => {
 		if (exerciseId === undefined) return;
 		try {
-			const list = await getLogbook().listExercises();
-			exercise = [...list.active.flatMap((group) => group.exercises), ...list.retired].find(
-				(candidate) => candidate.id === exerciseId
-			);
-			if (exercise) {
-				({ name, movementPattern, unilateral, bodyweight } = exercise);
+			const result = await getLogbook().getExercise(exerciseId);
+			if (result.ok) {
+				exercise = result.value;
+				const { name, movementPattern, unilateral, bodyweight } = exercise;
+				fields = { name, movementPattern, unilateral, bodyweight };
 			} else {
-				error = logbookErrorMessages.ExerciseNotFound;
+				error = logbookErrorMessages[result.error.kind];
 			}
 		} catch (e) {
 			error = `Couldn't load the Exercise: ${errorMessage(e)}`;
@@ -55,7 +61,6 @@
 
 	function save(event: SubmitEvent) {
 		event.preventDefault();
-		const fields = { name, movementPattern, unilateral, bodyweight };
 		void run(
 			() =>
 				exercise
@@ -87,22 +92,22 @@
 		<form onsubmit={save}>
 			<label class="field">
 				Name
-				<input bind:value={name} autocomplete="off" />
+				<input bind:value={fields.name} autocomplete="off" />
 			</label>
 			<label class="field">
 				Movement Pattern
-				<select bind:value={movementPattern}>
+				<select bind:value={fields.movementPattern}>
 					{#each MOVEMENT_PATTERNS as pattern (pattern)}
 						<option value={pattern}>{pattern}</option>
 					{/each}
 				</select>
 			</label>
 			<label class="check">
-				<input type="checkbox" bind:checked={bodyweight} />
+				<input type="checkbox" bind:checked={fields.bodyweight} />
 				Bodyweight Exercise
 			</label>
 			<label class="check">
-				<input type="checkbox" bind:checked={unilateral} />
+				<input type="checkbox" bind:checked={fields.unilateral} />
 				Unilateral Exercise
 			</label>
 			<button type="submit">{exercise ? 'Save' : 'Add Exercise'}</button>
